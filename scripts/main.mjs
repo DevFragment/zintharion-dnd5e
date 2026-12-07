@@ -10,6 +10,7 @@ import { getRank, getRankTable, registerRankHooks, syncRankFlag, detectRankEmble
 import { decorateCharacterSheet, refreshCharacterSheets } from "./sheet.mjs";
 import { createZintharionCharacterSheet } from "./sheet/character-sheet.mjs";
 import { registerPlutoniumLevelUp, patchPlutoniumCurrency } from "./compat/plutonium.mjs";
+import { patchDnd5eTranslations } from "./compat/i18n-ptbr.mjs";
 import { buildEnvelope, pullActor, pushActor, importSiteCharacter } from "./sync/sync.mjs";
 import { SiteSyncApp } from "./sync/sync-app.mjs";
 import { addSiteSyncButtons, addPendingBuildBanner } from "./sync/sheet-sync.mjs";
@@ -100,9 +101,10 @@ Hooks.once("init", () => {
   };
 });
 
-// Rótulos dos espaços de magia 10º+ (o sistema só traduz até o 9º).
+// Rótulos dos espaços de magia 10º+ (o sistema só traduz até o 9º) e tradução pt-BR desatualizada do dnd5e.
 Hooks.once("i18nInit", () => {
   if ( game.system.id !== "dnd5e" ) return;
+  try { patchDnd5eTranslations(); } catch (err) { console.warn(`${MODULE_ID} | Tradução pt-BR`, err); }
   for ( const model of Object.values(CONFIG.DND5E.spellcasting ?? {}) ) {
     if ( !model?.slots || model.isSingleLevel || (typeof model.getLabel !== "function") ) continue;
     const original = model.getLabel.bind(model);

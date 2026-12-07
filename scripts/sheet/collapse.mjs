@@ -1,5 +1,5 @@
 /**
- * Seções que abrem e fecham na ficha (inventário e diário).
+ * Seções que abrem e fecham na ficha (inventário, características, magias e diário).
  * O estado fica no navegador de cada pessoa, por ator — não mexe na ficha nem sincroniza com o site.
  */
 import { MODULE_ID } from "../constants.mjs";
@@ -30,7 +30,7 @@ export function setCollapseSet(actor, group, set) {
 }
 
 /* -------------------------------------------- */
-/*  Inventário                                  */
+/*  Listas (Inventário, Características, Magias) */
 /* -------------------------------------------- */
 
 /** Chave estável da seção: atributos do sistema ou, sem eles, o nome (sem o contador). */
@@ -47,24 +47,34 @@ function setSectionCollapsed(section, collapsed) {
   section.querySelector(".zin-collapse-toggle")?.setAttribute("aria-expanded", String(!collapsed));
 }
 
-/** Botões de abrir/fechar nas seções do inventário (Armas, Equipamento...). Roda a cada render. */
+/** Abas com seções que abrem e fecham. A chave do grupo no localStorage é o id da aba. */
+const COLLAPSIBLE_TABS = ["inventory", "features", "spells"];
+
+/**
+ * Botões de abrir/fechar nas seções das listas (Armas, Características de Classe, Truques...).
+ * Roda a cada render.
+ */
 export function enhanceInventory(app) {
-  const tab = app.element?.querySelector('.tab[data-tab="inventory"]');
-  if ( !tab ) return;
-  const actor = app.actor;
-  const closed = getCollapseSet(actor, "inventory") ?? new Set();
-  const sections = [...tab.querySelectorAll(".items-section")];
+  for ( const tabId of COLLAPSIBLE_TABS ) {
+    const tab = app.element?.querySelector(`.tab[data-tab="${tabId}"]`);
+    if ( tab ) enhanceTab(app.actor, tab, tabId);
+  }
+}
+
+function enhanceTab(actor, tab, group) {
+  const closed = getCollapseSet(actor, group) ?? new Set();
+  const sections = [...tab.querySelectorAll(".items-section")].filter(s => s.querySelector(":scope > .items-header"));
 
   const toggle = (section, collapsed) => {
     setSectionCollapsed(section, collapsed);
     const key = sectionKey(section);
     if ( collapsed ) closed.add(key);
     else closed.delete(key);
-    setCollapseSet(actor, "inventory", closed);
+    setCollapseSet(actor, group, closed);
   };
 
   for ( const section of sections ) {
-    const header = section.querySelector(".items-header");
+    const header = section.querySelector(":scope > .items-header");
     const title = header?.querySelector(".item-name");
     if ( !title ) continue;
     if ( !title.querySelector(".zin-collapse-toggle") ) {
@@ -76,7 +86,7 @@ export function enhanceInventory(app) {
       button.innerHTML = '<i class="fas fa-chevron-down" inert></i>';
       title.prepend(button);
 
-      const count = section.querySelectorAll(".item-list > .item").length;
+      const count = section.querySelectorAll(":scope > .item-list > .item").length;
       if ( count ) {
         const badge = document.createElement("span");
         badge.className = "zin-count";
@@ -95,11 +105,11 @@ export function enhanceInventory(app) {
     setSectionCollapsed(section, closed.has(sectionKey(section)));
   }
 
-  // Abrir / fechar tudo, ao lado da busca do inventário.
-  const bar = tab.querySelector(".inventory-element .middle");
-  if ( bar && !bar.querySelector(".zin-collapse-all") ) {
-    const group = document.createElement("div");
-    group.className = "zin-collapse-all";
+  // Abrir / fechar tudo, ao lado da busca.
+  const bar = tab.querySelector(".inventory-element > .middle");
+  if ( bar && sections.length && !bar.querySelector(".zin-collapse-all") ) {
+    const buttons = document.createElement("div");
+    buttons.className = "zin-collapse-all";
     for ( const mode of ["expand", "collapse"] ) {
       const label = game.i18n.localize(mode === "expand" ? "ZINTHARION.Collapse.ExpandAll" : "ZINTHARION.Collapse.CollapseAll");
       const button = document.createElement("button");
@@ -109,10 +119,12 @@ export function enhanceInventory(app) {
       button.setAttribute("aria-label", label);
       button.innerHTML = `<i class="fas fa-angles-${mode === "expand" ? "down" : "up"}" inert></i>`;
       button.addEventListener("click", () => {
-        for ( const section of tab.querySelectorAll(".items-section") ) toggle(section, mode === "collapse");
+        for ( const section of tab.querySelectorAll(".items-section") ) {
+          if ( section.querySelector(":scope > .items-header .zin-collapse-toggle") ) toggle(section, mode === "collapse");
+        }
       });
-      group.append(button);
+      buttons.append(button);
     }
-    bar.append(group);
+    bar.append(buttons);
   }
 }

@@ -71,3 +71,122 @@
   white-space: nowrap; font-size: 0.9em; line-height: 1;
 }
 .zin-build-banner .zin-build-actions .zin-build-dismiss { width: 26px; padding: 0; }
+
+/* ============================================ */
+/*  Janela "Site Zintharion" no tema da ficha    */
+/* ============================================ */
+
+.application.zin-sync-app {
+  --zs-navy: #0A1A24;
+  --zs-panel: #143842;
+  --zs-deep: #0F2B33;
+  --zs-line: #2A5560;
+  --zs-light: #EDE6D3;
+  --zs-muted: #A9C4C0;
+  --zs-gold-light: #F3D27A;
+  border: 1px solid rgba(217, 178, 76, 0.6);
+  background: var(--zs-navy);
+  color: var(--zs-light);
+}
+
+.application.zin-sync-app .window-header {
+  background: linear-gradient(180deg, #0D2129, var(--zs-navy));
+  border-bottom: 1px solid var(--zs-gold);
+  color: var(--zs-gold-light);
+}
+
+.application.zin-sync-app .window-header .window-icon {
+  color: var(--zs-gold);
+}
+
+.application.zin-sync-app .window-content {
+  background: radial-gradient(circle at 15% 0%, #174450 0%, var(--zs-navy) 60%);
+  color: var(--zs-light);
+}
+
+.zin-sync-app .zin-sync-bar {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(217, 178, 76, 0.35);
+}
+
+.zin-sync-app .zin-sync-bar .zin-sync-url {
+  color: var(--zs-muted);
+  opacity: 1;
+}
+
+.zin-sync-app .zin-sync-bar .zin-sync-url i {
+  color: var(--zs-teal);
+}
+
+.zin-sync-app .zin-sync-list {
+  padding-right: 2px;
+  scrollbar-color: var(--zs-line) transparent;
+  scrollbar-width: thin;
+}
+
+.zin-sync-app .zin-sync-row {
+  border-color: var(--zs-line);
+  background: linear-gradient(180deg, rgba(20, 56, 66, 0.8), rgba(15, 43, 51, 0.8));
+  transition: border-color 150ms ease;
+}
+
+.zin-sync-app .zin-sync-row:hover {
+  border-color: rgba(217, 178, 76, 0.55);
+}
+
+.zin-sync-app .zin-sync-row.attention {
+  border-color: var(--zs-gold);
+  background: linear-gradient(180deg, rgba(217, 178, 76, 0.12), rgba(15, 43, 51, 0.85));
+}
+
+.zin-sync-app .zin-sync-portrait {
+  border: 1px solid rgba(217, 178, 76, 0.55);
+  background: var(--zs-navy);
+}
+
+.zin-sync-app .zin-sync-info strong {
+  color: var(--zs-gold-light);
+  font-family: var(--dnd5e-font-modesto, serif);
+  font-size: 1.1em;
+  letter-spacing: 0.02em;
+}
+
+.zin-sync-app .zin-sync-muted {
+  color: var(--zs-muted);
+}
+
+.zin-sync-app .zin-sync-tag {
+  border-color: var(--zs-line);
+  background: rgba(10, 26, 36, 0.6);
+}
+
+.zin-sync-app button {
+  border: 1px solid var(--zs-line);
+  border-radius: 6px;
+  background: rgba(10, 26, 36, 0.75);
+  color: var(--zs-light);
+  transition: color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.zin-sync-app button:hover,
+.zin-sync-app button:focus-visible {
+  border-color: var(--zs-gold);
+  color: var(--zs-gold-light);
+  box-shadow: 0 0 8px rgba(217, 178, 76, 0.35);
+}
+
+.zin-sync-app button:focus-visible {
+  outline: 2px solid var(--zs-gold-light);
+  outline-offset: 1px;
+}
+
+/* Ações principais (Receber / Enviar / Importar) em destaque dourado */
+.zin-sync-app .zin-sync-actions button:is([data-action="pull"], [data-action="push"], [data-action="importCharacter"]) {
+  border-color: rgba(217, 178, 76, 0.7);
+  background: linear-gradient(180deg, rgba(217, 178, 76, 0.22), rgba(10, 26, 36, 0.85));
+  color: var(--zs-gold-light);
+}
+
+.zin-sync-app .zin-sync-empty {
+  color: var(--zs-muted);
+}

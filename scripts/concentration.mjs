@@ -287,7 +287,7 @@ export async function triggerArcaneExplosion(actor, state) {
     : "";
   const content = `
     <div class="zin-chat-card zin-explosion">
-      <header>💥 ${game.i18n.localize("ZINTHARION.Concentration.ExplosionTitle")}</header>
+      <header><i class="fas fa-burst" inert></i> ${game.i18n.localize("ZINTHARION.Concentration.ExplosionTitle")}</header>
       <p class="zin-explosion-sub">${game.i18n.format("ZINTHARION.Concentration.FailedBy", { margin: dc - total, dc, total })}</p>
       <p><b>${game.i18n.localize("ZINTHARION.Concentration.SpellsLost")}:</b></p>
       <ul>${spellList}</ul>

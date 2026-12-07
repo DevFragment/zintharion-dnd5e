@@ -2,6 +2,7 @@
    Ficha Zintharion — janelas menores
    Usa container queries: o layout responde à LARGURA DA JANELA da ficha,
    não à tela inteira (dá para ter uma ficha estreita ao lado do mapa).
+   As medidas são do conteúdo já com o zoom da ficha (janela de 600px a 90% ≈ 667px aqui).
    ========================================================================== */
 
 .dnd5e2.sheet.actor.character.zintharion-layout {
@@ -14,30 +15,54 @@
   zoom: var(--zin-sheet-scale, 0.9);
 }
 
-/* ---------- Até 960px: rank/nível/XP descem para uma faixa ---------- */
+/* ---------- Até 960px: rank, nível e XP viram uma faixa única embaixo ---------- */
 
 @container zin-sheet (width < 960px) {
   .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header {
-    grid-template-columns: 170px minmax(0, 1fr);
-    row-gap: 12px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 10px;
+    padding: 50px 16px 12px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-portrait {
+    height: 150px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: auto auto minmax(180px, 1fr);
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 8px 16px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(217, 178, 76, 0.25);
   }
 
-  .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side .zin-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side .zin-progress {
+    order: 1;
+    align-items: center;
+    gap: 12px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side .zin-xp {
-    grid-column: auto;
+    order: 2;
+    flex: 1 1 200px;
     margin-top: 0;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side .zin-actions {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-rank-medal {
+    --crest-size: 54px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-level .level-badge {
+    width: 54px;
+    height: 54px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-stats {
@@ -46,13 +71,104 @@
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-overview.active {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
   }
 }
 
-/* ---------- Até 760px: uma coluna nas abas ---------- */
+/* ---------- Até 760px: atributos menores numa linha só, uma coluna nas abas ---------- */
 
 @container zin-sheet (width < 760px) {
+  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header {
+    grid-template-columns: 120px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 46px 14px 10px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-portrait {
+    height: 124px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header .zin-name {
+    font-size: 30px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-vital-head {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-details {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-stats {
+    gap: 5px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-stat {
+    width: 50px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-hex {
+    width: 50px;
+    height: 57px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-shield {
+    width: 48px;
+    height: 57px;
+    padding-bottom: 8px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-hex-mod {
+    font-size: 20px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-hex-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-shield .zin-stat-value {
+    font-size: 22px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-ability-score {
+    min-width: 30px;
+    font-size: 12px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-caption {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-divider {
+    margin: 6px 1px 22px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-cog {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  /* Abas: menores e em linhas; o brasão sai para dar espaço */
+  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs {
+    padding: 0 8px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs > .item {
+    padding: 7px 8px 6px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs .zin-tabs-logo {
+    display: none;
+  }
+
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-overview.active {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -65,10 +181,6 @@
   .dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .encumbrance {
     max-width: none;
   }
-
-  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header .zin-name {
-    font-size: 34px;
-  }
 }
 
 /* ---------- Até 600px: cabeçalho empilhado ---------- */
@@ -76,27 +188,19 @@
 @container zin-sheet (width < 600px) {
   .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header {
     grid-template-columns: minmax(0, 1fr);
-    padding: 48px 14px 12px;
+    padding: 44px 12px 10px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-portrait {
     display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     align-items: start;
     column-gap: 12px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-portrait .zin-portrait {
     grid-row: span 2;
-    height: 130px;
-  }
-
-  .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side {
-    grid-template-columns: auto auto;
-  }
-
-  .dnd5e2.sheet.actor.character.zintharion-layout .zin-col-side .zin-xp {
-    grid-column: 1 / -1;
+    height: 104px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-divider {
@@ -108,11 +212,7 @@
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .sheet-header.zin-header .zin-name {
-    font-size: 28px;
-  }
-
-  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs .zin-tabs-logo {
-    display: none;
+    font-size: 26px;
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-diary-search {

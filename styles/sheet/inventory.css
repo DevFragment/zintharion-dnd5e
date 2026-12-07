@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Ficha Zintharion — aba Inventário
-   Seções que abrem e fecham (scripts/sheet/collapse.mjs), resumo compacto no topo
-   e linhas mais fáceis de ler.
+   Ficha Zintharion — listas de itens
+   Inventário, Características, Magias e Efeitos usam o mesmo visual de cartão.
+   Seções que abrem e fecham (scripts/sheet/collapse.mjs) no Inventário, Características e Magias.
+   O topo do Inventário (carga, recipientes, moedas) fica no fim do arquivo.
    ========================================================================== */
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) {
   --zin-inv-gap: 10px;
 }
 
@@ -14,52 +15,21 @@
   gap: var(--zin-inv-gap);
 }
 
-/* ---------- Topo: carga + recipientes numa faixa só ---------- */
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+/* Espaço entre seções: um só (o sistema já usa gap de 16px na lista) */
+.dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) :is(.inventory-element, .effects-element) .items-list {
   gap: var(--zin-inv-gap);
-  margin: 0;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .encumbrance {
-  flex: 1 1 260px;
-  max-width: 420px;
-  margin: 0;
-  border: 1px solid var(--zin-line);
-  border-radius: 8px;
-  background: linear-gradient(180deg, var(--zin-panel), var(--zin-deep));
-}
+/* ---------- Barra de busca + abrir/fechar tudo ---------- */
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .containers {
-  flex: 2 1 240px;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 6px;
-  margin: 0;
-}
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .containers:empty {
-  display: none;
-}
-
-/* ---------- Barra de busca ---------- */
-
-
-
-
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .inventory-element > .middle {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"]) .inventory-element > .middle {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .inventory-element > .middle > item-list-controls {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"]) .inventory-element > .middle > item-list-controls {
   flex: 1;
   min-width: 0;
 }
@@ -104,9 +74,9 @@
   box-shadow: 0 0 8px rgba(196, 71, 63, 0.4);
 }
 
-/* ---------- Seções (Armas, Equipamento, Consumíveis...) ---------- */
+/* ---------- Seções (Armas, Características de Classe, Truques, Efeitos passivos...) ---------- */
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-section {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .items-section {
   margin: 0;
   border: 1px solid var(--zin-line);
   border-radius: 8px;
@@ -114,21 +84,17 @@
   background: rgba(15, 43, 51, 0.55);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-section + .items-section {
-  margin-top: var(--zin-inv-gap);
-}
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-header {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .items-header {
   align-items: center;
   background: linear-gradient(180deg, #1C5A66, #154650);
   border-bottom: 1px solid var(--zin-gold);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-header .item-name {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .items-header .item-name {
   display: flex;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
+  color: var(--zin-gold-light);
   user-select: none;
 }
 
@@ -182,47 +148,136 @@
 }
 
 /* Seção fechada: só o cabeçalho, sem as colunas */
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-section.zin-collapsed > .item-list {
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section.zin-collapsed > .item-list {
   display: none;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-section.zin-collapsed > .items-header {
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section.zin-collapsed > .items-header {
   border-bottom-color: transparent;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-section.zin-collapsed > .items-header > .item-header {
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section.zin-collapsed > .items-header > .item-header {
   visibility: hidden;
+}
+
+/* Cabeçalho da seção inteiro clicável (abre/fecha) */
+.dnd5e2.sheet.actor.character.zintharion-layout .items-header.zin-collapsible-header {
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-header.zin-collapsible-header:hover {
+  background: linear-gradient(180deg, #22697a, #18505c);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-header .item-name .zin-collapse-toggle {
+  margin: 0 2px 0 0;
 }
 
 /* ---------- Linhas de item ---------- */
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item {
   border-bottom: 1px solid rgba(42, 85, 96, 0.6);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item:last-child {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item:last-child {
   border-bottom: none;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item:nth-child(even) > .item-row {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item:nth-child(even) > .item-row {
   background: rgba(10, 26, 36, 0.25);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item > .item-row {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item > .item-row {
   transition: background 120ms ease;
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item > .item-row:hover {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item > .item-row:hover {
   background: rgba(60, 198, 180, 0.08);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item:not(.collapsed) > .item-row {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item:not(.collapsed) > .item-row {
   background: rgba(217, 178, 76, 0.08);
   box-shadow: inset 3px 0 0 var(--zin-gold);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item .item-description .wrapper {
+.dnd5e2.sheet.actor.character.zintharion-layout .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"], [data-tab="effects"]) .item-list > .item .item-description .wrapper {
   border-top: 1px dashed rgba(217, 178, 76, 0.35);
+}
+
+/* Condições (aba Efeitos): mesma linguagem das linhas */
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="effects"] .conditions-list .condition {
+  border-radius: 6px;
+  transition: background 120ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="effects"] .conditions-list .condition:hover {
+  background: rgba(60, 198, 180, 0.08);
+}
+
+/* ==========================================================================
+   Topo do Inventário: carga + recipientes, moedas
+   ========================================================================== */
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--zin-inv-gap);
+  margin: 0;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .encumbrance {
+  flex: 1 1 260px;
+  max-width: 420px;
+  margin: 0;
+  border: 1px solid var(--zin-line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--zin-panel), var(--zin-deep));
+  overflow: hidden;
+}
+
+/* Barra de carga no tema: verde-água → dourado → vermelho conforme enche (o sistema mistura azul e vinho = roxo) */
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .encumbrance .meter.progress::before {
+  --bar-color-2: color-mix(in oklab,
+    color-mix(in oklab, var(--zin-teal-dark), var(--zin-gold-dark) min(100%, calc(var(--bar-percentage) * 2))),
+    #8E2B2B max(0%, calc(var(--bar-percentage) * 2 - 100%)));
+  --bar-color-1: color-mix(in oklab, var(--bar-color-2), black 35%);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .containers {
+  flex: 2 1 240px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] > .top > .containers:empty {
+  display: none;
+}
+
+/* Moedas: o ícone fica dentro do campo (no sistema ele fica pendurado no canto, quase invisível no escuro).
+   Só posição do ícone e recuo do texto; o flex das moedas continua o do sistema. */
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] section.currency label > i.currency {
+  inset: 50% auto auto 7px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+  z-index: 1;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] section.currency label > input {
+  padding-inline-start: 26px;
+  border-color: rgba(217, 178, 76, 0.55);
+  background: rgba(10, 26, 36, 0.6);
+  color: var(--zin-light);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] section.currency label > input:focus {
+  border-color: var(--zin-gold);
+  box-shadow: 0 0 6px rgba(217, 178, 76, 0.5);
 }
 
 /* ---------- Carga no rodapé ---------- */
@@ -234,20 +289,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-collapse-toggle,
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-collapse-toggle i,
-  .dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .item-list > .item > .item-row {
+  .dnd5e2.sheet.actor.character.zintharion-layout .item-list > .item > .item-row,
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-cog {
     transition: none;
   }
-}
-
-/* Cabeçalho da seção inteiro clicável (abre/fecha) */
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-header.zin-collapsible-header {
-  cursor: pointer;
-}
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-header.zin-collapsible-header:hover {
-  background: linear-gradient(180deg, #22697a, #18505c);
-}
-
-.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="inventory"] .items-header .item-name .zin-collapse-toggle {
-  margin: 0 2px 0 0;
 }

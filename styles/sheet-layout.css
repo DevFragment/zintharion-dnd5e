@@ -18,7 +18,9 @@
   --zin-muted: #A9C4C0;
   --zin-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   --zin-shield: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
-  min-width: 960px;
+  /* Barra de Dados de Vida: bronze em vez do vermelho do sistema (cheia não deve parecer alerta) */
+  --dnd5e-color-hd-1: #4F3A10;
+  --dnd5e-color-hd-2: #8F6A1C;
 }
 
 .dnd5e2.sheet.actor.character.zintharion-layout .window-content {
@@ -122,6 +124,13 @@
   color: var(--zin-muted);
 }
 
+.zintharion-layout .zin-vital-head > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .zintharion-layout .zin-vital-head i {
   color: var(--zin-gold);
   margin-right: 3px;
@@ -177,6 +186,28 @@
   text-overflow: ellipsis;
 }
 
+/* Modo Editar: o nome vira campo; caixa discreta que acende no foco */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-header input.zin-name {
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgba(10, 26, 36, 0.35);
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-header input.zin-name:hover {
+  border-color: var(--zin-line);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-header input.zin-name:focus {
+  border-color: var(--zin-gold);
+  background: rgba(10, 26, 36, 0.65);
+  box-shadow: 0 0 0 1px rgba(217, 178, 76, 0.35);
+  outline: none;
+}
+
 .zintharion-layout .zin-details {
   display: flex;
   flex-wrap: wrap;
@@ -219,6 +250,7 @@
 }
 
 .zintharion-layout .zin-stat {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -287,11 +319,6 @@
   line-height: 1;
   color: #FFFFFF;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
-}
-
-.zintharion-layout .zin-hex .config-button {
-  font-size: 16px;
-  color: var(--zin-gold);
 }
 
 .zintharion-layout .zin-ability-score {
@@ -388,9 +415,41 @@
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
 }
 
-.zintharion-layout .zin-shield .config-button {
-  font-size: 16px;
-  color: var(--zin-gold);
+/* Modo Editar: engrenagem pequena no canto do escudo/hexágono (o valor continua visível) */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-cog {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--zin-gold);
+  border-radius: 50%;
+  background: var(--zin-navy);
+  color: var(--zin-gold-light);
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  transition: color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-cog:hover,
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stat-cog:focus-visible {
+  color: #fff;
+  box-shadow: 0 0 8px rgba(217, 178, 76, 0.7);
+  transform: rotate(45deg);
+}
+
+/* Campo do valor do atributo no modo Editar */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-ability-score input:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--zin-gold-light);
+  border-radius: 8px;
 }
 
 .zintharion-layout .rollable {
@@ -517,12 +576,22 @@
   color: var(--zin-teal);
 }
 
-.zintharion-layout .zin-xp-label input {
-  width: 64px;
-  height: 18px;
-  padding: 0;
-  text-align: right;
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-xp-label input {
+  width: 72px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--zin-line);
+  border-radius: 4px;
+  background: rgba(10, 26, 36, 0.6);
   color: var(--zin-light);
+  font-weight: 700;
+  text-align: right;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-xp-label input:focus {
+  border-color: var(--zin-gold);
+  box-shadow: 0 0 0 1px rgba(217, 178, 76, 0.35);
+  outline: none;
 }
 
 .zintharion-layout .zin-xp-label .value {
@@ -551,12 +620,13 @@
   inset: auto;
   transform: none;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: stretch;
+  justify-content: flex-start;
   gap: 0;
   width: auto;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 48px 0 10px;
   background: linear-gradient(180deg, var(--zin-navy-2), var(--zin-navy));
   border: none;
   border-bottom: 1px solid var(--zin-line);
@@ -571,9 +641,9 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin: 0;
-  padding: 10px 14px 9px;
+  padding: 10px 10px 9px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
   color: var(--zin-muted);
@@ -610,8 +680,9 @@
 }
 
 .zintharion-layout nav.zin-tabs .zin-tabs-logo {
-  margin-left: auto;
-  align-self: center;
+  position: absolute;
+  top: 5px;
+  right: 12px;
   width: 30px;
   height: 30px;
   flex: none;
@@ -644,7 +715,7 @@
 
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-overview.active {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   align-items: start;
   gap: 16px;
 }
@@ -662,20 +733,25 @@
   background: linear-gradient(180deg, var(--zin-panel), var(--zin-deep));
 }
 
-.zintharion-layout .zin-panel-title {
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-panel-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   margin: 0 0 8px;
   padding-bottom: 6px;
+  border: none;
   border-bottom: 1px solid rgba(217, 178, 76, 0.4);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 1.5px;
+  line-height: 1.3;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--zin-gold-light);
 }
 
 .zintharion-layout .zin-panel-title i {
+  flex: none;
   color: var(--zin-gold);
-  margin-right: 4px;
 }
 
 .zintharion-layout .zin-pips {
@@ -701,14 +777,38 @@
   color: var(--zin-muted);
 }
 
+/* Botão de rolar/configurar: texto em uma ou duas linhas sem o line-height de 28px do sistema */
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-death-roll {
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   width: 100%;
+  height: auto;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 6px 10px;
   border: 1px solid var(--zin-gold);
   border-radius: 6px;
-  background: rgba(10, 26, 36, 0.8);
+  background: linear-gradient(180deg, rgba(217, 178, 76, 0.18), rgba(10, 26, 36, 0.85));
   color: var(--zin-gold-light);
   font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+  text-align: center;
+  text-transform: none;
+  transition: color 150ms ease, box-shadow 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-death-roll i {
+  flex: none;
+  margin: 0;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-death-roll:hover {
+  color: #fff;
+  box-shadow: 0 0 10px rgba(217, 178, 76, 0.5);
 }
 
 /* Favoritos: usa o bloco do sistema e esconde o cartão lateral antigo */
@@ -726,6 +826,14 @@
   border: 1px solid var(--zin-line);
   border-radius: 8px;
   background: linear-gradient(180deg, rgba(20, 56, 66, 0.7), rgba(15, 43, 51, 0.7));
+}
+
+/* Favoritos vazio: o sistema deixa o aviso com opacidade 0.25 (ilegível no fundo escuro) */
+.dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .zin-overview-right .favorites > ul .drop {
+  opacity: 1;
+  border-color: rgba(217, 178, 76, 0.35);
+  color: var(--zin-muted);
+  background: rgba(10, 26, 36, 0.35);
 }
 
 /* ---------- Plutonium: botão "Subir de nível" ---------- */
@@ -777,4 +885,24 @@
 .dnd5e2.sheet.actor.character.zintharion-layout .window-header .zin-plut-import:hover {
   color: #fff;
   text-shadow: 0 0 8px rgba(217, 178, 76, 0.9);
+}
+
+/* ==========================================================================
+   Foco pelo teclado (Tab): contorno dourado nos controles da ficha
+   ========================================================================== */
+
+.dnd5e2.sheet.actor.character.zintharion-layout :is(
+  nav.zin-tabs > .item, .zin-hex-label, .zin-hex-mod, .zin-ability-save, .zin-inspiration,
+  .zin-death-roll, .zin-tool, .zin-diary-add, .zin-collapse-toggle, .zin-hd-meter, .zin-header .config-button
+):focus-visible {
+  outline: 2px solid var(--zin-gold-light);
+  outline-offset: 2px;
+}
+
+/* ---------- Biografia: texto um pouco maior para leitura ---------- */
+
+.dnd5e2.sheet.actor.character.zintharion-layout .tab[data-tab="biography"] :is(.editor-content, .textbox p) {
+  font-size: var(--font-size-14, 14px);
+  line-height: 1.6;
+  color: var(--zin-light);
 }
