@@ -82,6 +82,8 @@
       "ProfShort": "BP",
       "XP": "EXP",
       "SaveOf": "Salvaguarda de {ability}",
+      "SpellSlots": "Espaços de magia",
+      "PassiveOf": "{skill} passiva (10 + modificador)",
       "SpellDC": "CD de magia"
     },
     "XP": {

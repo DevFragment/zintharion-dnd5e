@@ -2,7 +2,8 @@
  * Tradução pt-BR do dnd5e: a tradução instalada é mais antiga que o sistema (dnd5e 6.x),
  * e isso aparece na ficha como texto em inglês e como "undefined".
  *
- * 1) Preenche só as chaves que aparecem na ficha e não têm tradução (aba e listas de Efeitos).
+ * 1) Preenche só as chaves que aparecem na ficha e não têm tradução (aba e listas de Efeitos,
+ *    rótulos dos pontos de salvaguarda contra a morte).
  * 2) Conserta os textos de alvo das magias ("3 m undefined esfera", "1 undefined criatura"):
  *    o dnd5e 6 tirou o {number} dessas frases, a tradução antiga ainda pede e o número vira "undefined".
  *    Só mexe onde o texto em inglês do sistema não tem mais {number}.
@@ -16,7 +17,11 @@ const FILL = {
   "DND5E.EFFECT.Category.Temporary": "Efeitos temporários",
   "DND5E.EFFECT.Category.Passive": "Efeitos passivos",
   "DND5E.EFFECT.Category.Inactive": "Efeitos inativos",
-  "DND5E.EFFECT.Category.Unavailable": "Efeitos indisponíveis"
+  "DND5E.EFFECT.Category.Unavailable": "Efeitos indisponíveis",
+  // Rótulos dos pontos de salvaguarda contra a morte: o dnd5e usa a forma ordinal do idioma,
+  // e em português todas caem em "other", que só existe em inglês como one/two/few.
+  "DND5E.DeathSaveSuccessLabelN.other": "Sucesso na salvaguarda contra a morte",
+  "DND5E.DeathSaveFailureLabelN.other": "Falha na salvaguarda contra a morte"
 };
 
 export function patchDnd5eTranslations() {

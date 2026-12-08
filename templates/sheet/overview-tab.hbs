@@ -41,10 +41,57 @@
             </div>
         </div>
         {{/if}}
+
+        {{!-- Testes passivos e sentidos --}}
+        {{#if (or zinPassives.length zinSenses.length)}}
+        <div class="zin-panel">
+            <h3 class="zin-panel-title"><i class="fas fa-eye" inert></i> {{ localize "DND5E.Senses" }}</h3>
+            {{#if zinPassives.length}}
+            <ul class="zin-passives">
+                {{#each zinPassives}}
+                <li class="zin-passive" data-tooltip="{{ localize 'ZINTHARION.Sheet.PassiveOf' skill=label }}">
+                    <span class="zin-passive-value">{{ value }}</span>
+                    <span class="zin-passive-label">{{ label }}</span>
+                </li>
+                {{/each}}
+            </ul>
+            {{/if}}
+            {{#if zinSenses.length}}
+            <ul class="zin-senses">
+                {{#each zinSenses}}
+                <li><span>{{ label }}</span>{{#if value}} <b>{{ value }}</b>{{/if}}</li>
+                {{/each}}
+            </ul>
+            {{/if}}
+        </div>
+        {{/if}}
     </div>
 
-    {{!-- Favoritos (reaproveita o bloco do sistema; o cartão lateral fica escondido) --}}
     <div class="zin-overview-right">
+        {{!-- Espaços de magia: clicar gasta ou recupera, igual à aba Magias --}}
+        {{#if zinSlots.length}}
+        <div class="zin-panel zin-slots">
+            <h3 class="zin-panel-title"><i class="fas fa-wand-sparkles" inert></i> {{ localize "ZINTHARION.Sheet.SpellSlots" }}</h3>
+            <ul class="zin-slot-list">
+                {{#each zinSlots}}
+                <li class="zin-slot-row">
+                    <span class="zin-slot-label">{{ label }}</span>
+                    <div class="pips zin-slot-pips" data-prop="{{ prop }}">
+                        {{#each pips}}
+                        <button type="button" class="{{ classes }}" data-action="togglePip" data-n="{{ n }}"
+                                data-tooltip="{{ label }}" aria-label="{{ label }}" aria-pressed="{{ filled }}">
+                            <dnd5e-icon src="systems/dnd5e/icons/svg/spell-slot.svg"></dnd5e-icon>
+                        </button>
+                        {{/each}}
+                    </div>
+                    <span class="zin-slot-count">{{ value }}<small>/{{ max }}</small></span>
+                </li>
+                {{/each}}
+            </ul>
+        </div>
+        {{/if}}
+
+        {{!-- Favoritos (reaproveita o bloco do sistema; o cartão lateral fica escondido) --}}
         {{> "systems/dnd5e/templates/actors/character-sidebar.hbs" }}
     </div>
 </section>

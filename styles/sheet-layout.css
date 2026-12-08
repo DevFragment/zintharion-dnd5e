@@ -836,6 +836,151 @@
   background: rgba(10, 26, 36, 0.35);
 }
 
+.zintharion-layout .zin-overview-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Sentidos: três testes passivos em destaque e a lista de sentidos especiais */
+.zintharion-layout .zin-passives {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zintharion-layout .zin-passive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 5px;
+  border: 1px solid rgba(217, 178, 76, 0.35);
+  border-radius: 6px;
+  background: rgba(10, 26, 36, 0.55);
+  text-align: center;
+}
+
+.zintharion-layout .zin-passive-value {
+  font-family: var(--dnd5e-font-modesto), serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--zin-gold-light);
+}
+
+.zintharion-layout .zin-passive-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--zin-muted);
+}
+
+.zintharion-layout .zin-senses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--zin-light);
+}
+
+.zintharion-layout .zin-senses li {
+  padding: 2px 8px;
+  border: 1px solid var(--zin-line);
+  border-radius: 10px;
+  background: rgba(10, 26, 36, 0.45);
+}
+
+.zintharion-layout .zin-senses b {
+  color: var(--zin-gold-light);
+}
+
+/* Espaços de magia: uma linha por círculo, com os pontos clicáveis do próprio dnd5e */
+.zintharion-layout .zin-slot-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zintharion-layout .zin-slot-row {
+  display: contents;
+}
+
+.zintharion-layout .zin-slot-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--zin-light);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips .pip {
+  --icon-size: 18px;
+  --icon-fill: rgba(10, 26, 36, 0.9);
+  --icon-stroke: var(--zin-gold);
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px #000);
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips .pip.filled {
+  --icon-fill: var(--zin-gold);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips .pip.tmp.filled {
+  --icon-fill: var(--zin-teal);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips .pip:is(:hover, :focus-visible) {
+  background: none;
+  filter: drop-shadow(0 0 4px var(--zin-gold));
+  transform: scale(1.1);
+}
+
+.zintharion-layout .zin-slot-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--zin-gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.zintharion-layout .zin-slot-count small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--zin-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-slot-pips .pip {
+    transition: none;
+  }
+}
+
 /* ---------- Plutonium: botão "Subir de nível" ---------- */
 
 .zintharion-layout .zin-levelup {

@@ -286,6 +286,28 @@
   margin: 0;
 }
 
+/* ---------- Colunas das listas ----------
+   O dnd5e mede as colunas pelos rótulos em inglês ("Roll", "Time", "Recovery").
+   Em português ("Rolagem", "Tempo", "Recuperação") eles cortam ou encostam no vizinho.
+   Cabeçalho e linhas recebem a mesma largura para continuarem alinhados. */
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section :is(.items-header, .item) :is(.item-roll, .item-school, .item-time) {
+  width: 54px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section :is(.items-header, .item) .item-recovery {
+  width: 78px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section :is(.items-header, .item) :is(.item-quantity, .item-uses, .item-charges) {
+  width: 80px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .items-section .items-header .item-header {
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-collapse-toggle,
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-collapse-toggle i,

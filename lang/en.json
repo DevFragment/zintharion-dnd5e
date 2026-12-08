@@ -82,6 +82,8 @@
       "ProfShort": "PB",
       "XP": "XP",
       "SaveOf": "{ability} saving throw",
+      "SpellSlots": "Spell slots",
+      "PassiveOf": "Passive {skill} (10 + modifier)",
       "SpellDC": "Spell DC"
     },
     "XP": {

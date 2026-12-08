@@ -135,7 +135,68 @@ export function createZintharionCharacterSheet() {
       if ( (partId === "header") && !this.actor.limited ) await this.#prepareZinHeader(context, options);
       if ( partId === "tabs" ) context.zinLogo = game.settings.get(MODULE_ID, "logoPath") || null;
       if ( partId === "diary" ) context.zinDiary = await prepareDiaryContext(this);
+      if ( (partId === "sidebar") && !this.actor.limited ) {
+        try { this.#prepareZinOverview(context); } catch (err) { console.warn(`${MODULE_ID} | Aba Ficha`, err); }
+      }
       return context;
+    }
+
+    /* -------------------------------------------- */
+
+    /**
+     * Aba "Ficha": espaços de magia (clicáveis, como na aba Magias), testes passivos e sentidos.
+     * Usa os mesmos cálculos e rótulos do dnd5e para os números baterem com as outras abas.
+     * @param {object} context
+     */
+    #prepareZinOverview(context) {
+      const actor = this.actor;
+      const system = actor.system;
+      const ordinal = new Intl.PluralRules(game.i18n.lang, { type: "ordinal" });
+
+      const slots = [];
+      const seen = new Set();
+      for ( const spellcasting of Object.values(CONFIG.DND5E.spellcasting ?? {}) ) {
+        if ( !spellcasting?.slots || (typeof spellcasting.getSpellSlotKey !== "function") ) continue;
+        for ( const level of spellcasting.getAvailableLevels?.(actor) ?? [] ) {
+          const key = spellcasting.getSpellSlotKey(level);
+          if ( !level || !key || seen.has(key) ) continue;
+          seen.add(key);
+          const data = foundry.utils.getProperty(system.spells ?? {}, key);
+          if ( !data ) continue;
+          const max = data.override ?? data.max ?? 0;
+          const value = data.value ?? 0;
+          if ( !max && !value ) continue;
+          const pips = Array.fromRange(Math.max(max, value), 1).map(n => {
+            const filled = value >= n;
+            const temp = n > max;
+            const label = temp ? game.i18n.localize("DND5E.SpellSlotTemporary")
+              : filled ? game.i18n.format(`DND5E.SpellSlotN.${ordinal.select(n)}`, { n })
+                : game.i18n.localize("DND5E.SpellSlotExpended");
+            const classes = ["pip"];
+            if ( filled ) classes.push("filled");
+            if ( temp ) classes.push("tmp");
+            return { n, filled, label, classes: classes.join(" ") };
+          });
+          slots.push({
+            key, value, max, pips,
+            label: spellcasting.getLabel?.({ level, format: "short" }) || key,
+            prop: `system.spells.${key}.value`
+          });
+        }
+      }
+      context.zinSlots = slots;
+
+      const formatLength = dnd5e.utils?.formatLength;
+      const units = system.attributes?.senses?.units;
+      context.zinPassives = ["prc", "ins", "inv"].filter(k => system.skills?.[k]).map(k => ({
+        key: k,
+        label: CONFIG.DND5E.skills[k]?.label ?? k,
+        value: system.skills[k].passive
+      }));
+      context.zinSenses = (this._prepareSenses?.(context) ?? []).map(({ label, value }) => ({
+        label,
+        value: value ? (formatLength ? formatLength(value, units) : `${value} ${units ?? ""}`.trim()) : null
+      }));
     }
 
     /* -------------------------------------------- */

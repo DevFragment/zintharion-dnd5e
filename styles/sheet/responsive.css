@@ -173,6 +173,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Exaustão, morte e sentidos lado a lado quando couber (a coluna única deixava tudo comprido) */
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-overview-left {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    align-items: start;
+  }
+
   /* Aba Personagem do dnd5e (perícias | resto) */
   .dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .tab-body .col-2 {
     grid-template-columns: minmax(0, 1fr);
