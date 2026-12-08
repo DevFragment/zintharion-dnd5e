@@ -61,6 +61,41 @@ export function enhanceInventory(app) {
   }
 }
 
+/* -------------------------------------------- */
+/*  Clique no item: nome abre, ícone usa         */
+/* -------------------------------------------- */
+
+const USE_SELECTOR = '.item-name.item-action[data-action="use"]';
+
+/** Marca o ícone de cada item como o botão de usar (dica e rótulo). Roda a cada render. */
+export function markItemUseIcons(app) {
+  const label = game.i18n.localize("ZINTHARION.Items.Use");
+  for ( const name of app.element?.querySelectorAll(USE_SELECTOR) ?? [] ) {
+    const icon = name.querySelector(":scope > .item-image");
+    if ( !icon || icon.classList.contains("zin-use-icon") ) continue;
+    icon.classList.add("zin-use-icon");
+    icon.dataset.tooltip = label;
+    icon.dataset.tooltipDirection = "UP";
+    icon.setAttribute("aria-label", `${label}: ${name.closest("[data-item-name]")?.dataset.itemName ?? ""}`);
+  }
+}
+
+/**
+ * Clicar no nome de um item abre ou recolhe a descrição em vez de usar o item.
+ * Usar fica no ícone. Liga uma vez por ficha (na fase de captura, antes do dnd5e).
+ */
+export function bindItemClicks(app) {
+  app.element.addEventListener("click", event => {
+    const name = event.target.closest(USE_SELECTOR);
+    if ( !name || event.target.closest(".item-image") ) return;
+    const toggle = name.closest("[data-uuid]")?.querySelector('[data-action="toggleExpand"]');
+    if ( !toggle ) return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggle.click();
+  }, true);
+}
+
 function enhanceTab(actor, tab, group) {
   const closed = getCollapseSet(actor, group) ?? new Set();
   const sections = [...tab.querySelectorAll(".items-section")].filter(s => s.querySelector(":scope > .items-header"));

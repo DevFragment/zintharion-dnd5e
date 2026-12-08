@@ -253,6 +253,9 @@
       "PushNow": "Send to website",
       "Later": "Later",
       "AboveXp": "{name} is level {level}, but {xp} XP only allows level {allowed} in the Zintharion table."
+    },
+    "Items": {
+      "Use": "Use"
     }
   },
   "DND5E.SpellLevel10": "10th Level",

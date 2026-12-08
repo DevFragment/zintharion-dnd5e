@@ -1,7 +1,7 @@
 import { MODULE_ID } from "../constants.mjs";
 import { getRank } from "../ranks.mjs";
 import { addPlutoniumImportButton, addPlutoniumTabButtons } from "../compat/plutonium.mjs";
-import { enhanceInventory } from "./collapse.mjs";
+import { bindItemClicks, enhanceInventory, markItemUseIcons } from "./collapse.mjs";
 import {
   bindDiary, flushDiary, onDiaryAdd, onDiaryCollapse, onDiaryDelete, onDiaryToggle, prepareDiaryContext
 } from "./diary.mjs";
@@ -153,6 +153,7 @@ export function createZintharionCharacterSheet() {
     /** Grava o tamanho só quando a pessoa arrasta o canto da janela. */
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      bindItemClicks(this);
       const handle = this.element.querySelector(".window-resize-handle");
       handle?.addEventListener("pointerdown", () => {
         window.addEventListener("pointerup", () => setTimeout(() => saveSize(this.position), 50), { once: true });
@@ -201,6 +202,7 @@ export function createZintharionCharacterSheet() {
       try { addPlutoniumImportButton(this); } catch (err) { console.warn(`${MODULE_ID} | Plutonium Import`, err); }
       try {
         enhanceInventory(this);
+        markItemUseIcons(this);
         addPlutoniumTabButtons(this);
         bindDiary(this);
       } catch (err) {

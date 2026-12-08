@@ -253,6 +253,9 @@
       "PushNow": "Enviar ao site",
       "Later": "Depois",
       "AboveXp": "{name} está no nível {level}, mas {xp} XP só permite o nível {allowed} pela tabela de Zintharion."
+    },
+    "Items": {
+      "Use": "Usar"
     }
   },
   "DND5E.SpellLevel10": "10º Círculo",

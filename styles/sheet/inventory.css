@@ -330,3 +330,43 @@
     transition: none;
   }
 }
+
+/* Clique no item: o nome abre a descrição; o ícone usa (dado dourado ao passar o mouse) */
+.dnd5e2.sheet.actor.character.zintharion-layout .item-name .zin-use-icon {
+  position: relative;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .item-name .zin-use-icon::after {
+  content: "\f6cf";
+  font-family: var(--font-awesome);
+  font-weight: 900;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--zin-gold, #d9b24c);
+  background: rgba(8, 12, 18, 0.72);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .item-name .zin-use-icon:hover {
+  box-shadow: 0 0 0 1px var(--zin-gold, #d9b24c);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .item-name .zin-use-icon:hover::after {
+  opacity: 1;
+}
+
+/* O nome agora só abre e fecha: sem o destaque de "rolar" */
+.dnd5e2.sheet.actor.character.zintharion-layout .item-name.rollable:hover .title {
+  text-shadow: none;
+  text-decoration: underline dotted rgba(217, 178, 76, 0.6);
+  text-underline-offset: 3px;
+}
