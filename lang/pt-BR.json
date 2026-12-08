@@ -351,7 +351,9 @@
       "Concentration": "Concentração",
       "DeathSave": "Salvaguarda contra morte",
       "ShortRest": "Descanso curto",
-      "LongRest": "Descanso longo"
+      "LongRest": "Descanso longo",
+      "MovementTip": "Deslocamento neste turno: {used} de {max} (faltam {left})",
+      "MovementDash": "Investida: deslocamento dobrado"
     },
     "UntestedSystem": "Zintharion: o módulo foi testado no dnd5e {tested} e este mundo usa o {current}. Partes da ficha ou da barra de combate podem não funcionar até o módulo ser atualizado.",
     "Party": {

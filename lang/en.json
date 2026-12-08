@@ -351,7 +351,9 @@
       "Concentration": "Concentration",
       "DeathSave": "Death save",
       "ShortRest": "Short rest",
-      "LongRest": "Long rest"
+      "LongRest": "Long rest",
+      "MovementTip": "Movement this turn: {used} of {max} ({left} left)",
+      "MovementDash": "Dash: movement doubled"
     },
     "UntestedSystem": "Zintharion: the module was tested on dnd5e {tested} and this world runs {current}. Parts of the sheet or the combat bar may not work until the module is updated.",
     "Party": {

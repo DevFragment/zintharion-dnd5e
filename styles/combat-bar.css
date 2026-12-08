@@ -394,6 +394,35 @@ body.zin-bar-hide-hotbar #hotbar {
   color: var(--zb-gold-lo);
 }
 
+/* No turno: quanto já andou, com uma régua fina (fica vermelha se passar do deslocamento) */
+.zin-combat-bar .zin-bar-move {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 4px;
+  row-gap: 2px;
+  color: var(--zb-parch);
+}
+.zin-combat-bar .zin-bar-move small { color: var(--zb-muted); }
+.zin-combat-bar .zin-bar-move-track {
+  grid-column: 1 / -1;
+  display: block;
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(7, 19, 24, 0.8);
+  box-shadow: inset 0 0 0 1px var(--zb-line);
+  overflow: hidden;
+}
+.zin-combat-bar .zin-bar-move-track > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--zb-gold-lo), var(--zb-gold-hi));
+  transition: width 250ms ease;
+}
+.zin-combat-bar .zin-bar-move.zin-over { color: #FF9A8F; }
+.zin-combat-bar .zin-bar-move.zin-over .zin-bar-move-track > i { background: var(--zb-blood); }
+
 /* Armas equipadas: soquetes maiores, com anel duplo */
 
 .zin-combat-bar .zin-bar-weapons {

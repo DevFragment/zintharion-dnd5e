@@ -77,8 +77,28 @@ function economyOf(actor) {
     action: valid && !!saved.action,
     bonus: valid && !!saved.bonus,
     reaction: valid && !!saved.reaction,
+    dash: valid && !!saved.dash,
     inCombat: true
   };
+}
+
+/**
+ * Deslocamento gasto no turno: o Foundry guarda o caminho do token durante o combate e zera
+ * no começo de cada turno. Soma os custos (unidades da cena) e converte para as do personagem.
+ * @returns {{used: number, max: number, units: string}|null}
+ */
+function movementOf(actor, token, economy) {
+  if ( !economy.inCombat || !isMyTurn(actor) ) return null;
+  const walk = Number(actor.system.attributes?.movement?.walk) || 0;
+  const doc = token?.document ?? game.combat?.combatant?.token;
+  if ( !walk || !doc ) return null;
+  const units = actor.system.attributes?.movement?.units || "ft";
+  const sceneUnits = doc.parent?.grid?.units || units;
+  let used = (doc.movementHistory ?? []).reduce((sum, w) => sum + (Number.isFinite(w.cost) ? w.cost : 0), 0);
+  if ( sceneUnits !== units ) {
+    try { used = dnd5e.utils.convertLength(used, sceneUnits, units, { strict: false }); } catch (err) { /* unidades livres */ }
+  }
+  return { used: Math.round(used * 10) / 10, max: walk * (economy.dash ? 2 : 1), units };
 }
 
 async function setEconomy(actor, changes) {
@@ -271,7 +291,7 @@ function sectionHtml(id, label, entries, render) {
   </section>`;
 }
 
-function portraitHtml(actor, token) {
+function portraitHtml(actor, token, economy) {
   const hp = actor.system.attributes?.hp ?? {};
   const max = Math.max(1, Number(hp.max) || 1);
   const value = Math.max(0, Number(hp.value) || 0);
@@ -300,7 +320,23 @@ function portraitHtml(actor, token) {
       <span class="zin-bar-hp-fill" style="width:${pct}%"></span>
       <span class="zin-bar-hp-text">${value}<small>/${max}</small>${temp ? ` <em>+${temp}</em>` : ""}</span>
     </button>
-    ${speed ? `<div class="zin-bar-speed">${glyph("dash")}${esc(speed)}</div>` : ""}
+    ${movementHtml(actor, token, economy, speed)}
+  </div>`;
+}
+
+/** Deslocamento: fora do turno, só a velocidade; no turno, quanto já andou e uma régua. */
+function movementHtml(actor, token, economy, speed) {
+  const move = economy ? movementOf(actor, token, economy) : null;
+  if ( !move ) return speed ? `<div class="zin-bar-speed">${glyph("dash")}${esc(speed)}</div>` : "";
+  const fmt = v => (dnd5e.utils.formatLength?.(v, move.units) ?? `${v} ${move.units}`);
+  const pct = Math.min(100, Math.round((move.used / Math.max(1, move.max)) * 100));
+  const over = move.used > move.max;
+  const left = Math.max(0, Math.round((move.max - move.used) * 10) / 10);
+  const tip = t("MovementTip", { used: fmt(move.used), max: fmt(move.max), left: fmt(left) })
+    + (economy.dash ? `<br>${t("MovementDash")}` : "");
+  return `<div class="zin-bar-speed zin-bar-move${over ? " zin-over" : ""}" data-tooltip="${esc(tip)}">
+    ${glyph("dash")}<span>${esc(move.used.toLocaleString(game.i18n.lang))}<small>/${esc(fmt(move.max))}</small></span>
+    <i class="zin-bar-move-track"><i style="width:${pct}%"></i></i>
   </div>`;
 }
 
@@ -403,7 +439,7 @@ function barHtml(actor, token) {
 
   return `${topHtml(actor, economy, sections.slots)}
     <div class="zin-bar-main">
-      ${portraitHtml(actor, token)}
+      ${portraitHtml(actor, token, economy)}
       ${weaponsHtml(sections.weapons)}
       <div class="zin-bar-body">${body || `<p class="zin-bar-empty">${esc(t("Empty"))}</p>`}</div>
       ${sideHtml(actor)}
@@ -514,7 +550,7 @@ function onContextMenu(event) {
 async function useCommon(actor, id) {
   const def = COMMON_ACTIONS.find(a => a.id === id);
   if ( !def ) return;
-  if ( combatantOf(actor) ) await setEconomy(actor, { action: true });
+  if ( combatantOf(actor) ) await setEconomy(actor, id === "dash" ? { action: true, dash: true } : { action: true });
   if ( def.skill ) return actor.rollSkill({ skill: def.skill });
   if ( def.status ) await actor.toggleStatusEffect(def.status, { active: true });
   const content = `<div class="zin-chat-card zin-common-action">
