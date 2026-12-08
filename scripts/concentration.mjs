@@ -12,6 +12,7 @@
  * teste, cartão de dano com aplicação, cartão de salvaguarda), sem reimplementar o rastreio.
  */
 import { MODULE_ID } from "./constants.mjs";
+import { wrapMethod } from "./compat/wrap.mjs";
 
 export const EXPLOSION_RADIUS = 25;
 
@@ -67,9 +68,8 @@ function patchConcentrationLimit() {
     console.warn(`${MODULE_ID} | Concentração: modelo de personagem não encontrado.`);
     return;
   }
-  const original = model.prototype.prepareDerivedData;
-  model.prototype.prepareDerivedData = function(...args) {
-    const result = original.apply(this, args);
+  wrapMethod("CONFIG.Actor.dataModels.character.prototype.prepareDerivedData", model.prototype, "prepareDerivedData", function(wrapped, ...args) {
+    const result = wrapped(...args);
     try {
       const concentration = this.attributes?.concentration;
       if ( concentration && isExpandedConcentration() ) {
@@ -81,7 +81,7 @@ function patchConcentrationLimit() {
       console.warn(`${MODULE_ID} | Concentração: limite`, err);
     }
     return result;
-  };
+  });
 }
 
 /* -------------------------------------------- */
@@ -93,28 +93,24 @@ const lastBreakdown = new WeakMap();
 
 function patchConcentrationDC() {
   const Actor5e = CONFIG.Actor.documentClass;
-  const original = Actor5e.prototype.getConcentrationDC;
-  if ( typeof original !== "function" ) return;
-  Actor5e.prototype.getConcentrationDC = function(damage) {
-    const base = original.call(this, damage);
+  wrapMethod("CONFIG.Actor.documentClass.prototype.getConcentrationDC", Actor5e.prototype, "getConcentrationDC", function(wrapped, damage, ...rest) {
+    const base = wrapped(damage, ...rest);
     if ( !isExpandedConcentration() || (this.type !== "character") ) return base;
     const count = this.concentration?.effects?.size ?? 0;
     const modifier = getDcModifier(count);
     const dc = base + modifier;
     lastBreakdown.set(this, { damage, base, count, modifier, dc });
     return dc;
-  };
+  });
 
   // Teste de Concentração rolado pela ficha (sem cartão de dano): o dnd5e usaria CD 10 fixa.
   // Sem CD informada, usa a CD mínima com o acréscimo pelas magias mantidas (ex.: 2 magias → 15).
-  const originalRoll = Actor5e.prototype.rollConcentration;
-  if ( typeof originalRoll !== "function" ) return;
-  Actor5e.prototype.rollConcentration = function(config={}, ...args) {
+  wrapMethod("CONFIG.Actor.documentClass.prototype.rollConcentration", Actor5e.prototype, "rollConcentration", function(wrapped, config={}, ...args) {
     if ( isExpandedConcentration() && (this.type === "character") && !Number.isFinite(Number(config?.target)) ) {
       config = { ...config, target: this.getConcentrationDC(0) };
     }
-    return originalRoll.call(this, config, ...args);
-  };
+    return wrapped(config, ...args);
+  });
 }
 
 /** Guarda o detalhamento da CD no cartão de teste de Concentração criado pelo sistema. */

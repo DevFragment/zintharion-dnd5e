@@ -345,7 +345,8 @@
       "DeathSave": "Death save",
       "ShortRest": "Short rest",
       "LongRest": "Long rest"
-    }
+    },
+    "UntestedSystem": "Zintharion: the module was tested on dnd5e {tested} and this world runs {current}. Parts of the sheet or the combat bar may not work until the module is updated."
   },
   "DND5E.SpellLevel10": "10th Level",
   "DND5E.SpellLevel11": "11th Level",

@@ -18,8 +18,16 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "5.0.0"
+          "minimum": "5.0.0",
+          "verified": "6.0.5"
         }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "lib-wrapper",
+        "type": "module",
+        "reason": "Convive melhor com outros módulos que mudam a Concentração do dnd5e."
       }
     ]
   },

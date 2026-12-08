@@ -345,7 +345,8 @@
       "DeathSave": "Salvaguarda contra morte",
       "ShortRest": "Descanso curto",
       "LongRest": "Descanso longo"
-    }
+    },
+    "UntestedSystem": "Zintharion: o módulo foi testado no dnd5e {tested} e este mundo usa o {current}. Partes da ficha ou da barra de combate podem não funcionar até o módulo ser atualizado."
   },
   "DND5E.SpellLevel10": "10º Círculo",
   "DND5E.SpellLevel11": "11º Círculo",

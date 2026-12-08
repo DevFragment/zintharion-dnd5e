@@ -19,29 +19,30 @@ import { registerCombatBar } from "./hud/combat-bar.mjs";
 import { buildSummary } from "./sync/summary.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
+/** Versão do dnd5e em que o módulo foi testado (a mesma do module.json). */
+const TESTED_DND5E = "6.0.5";
+
 // Plutonium: registrado já no carregamento, antes dos avisos do próprio Plutonium.
 registerPlutoniumLevelUp();
 
 /**
  * Os estilos estão listados no module.json, mas o servidor só relê esse arquivo quando reinicia.
- * Se o mundo foi aberto com o manifesto antigo (só zintharion.css), carrega os que faltam.
+ * Se o mundo foi aberto com o manifesto antigo (só zintharion.css), carrega os que faltam
+ * do mesmo jeito que o Foundry carrega estilos de módulo (camada "modules"), na ordem do
+ * manifesto e com o tema por último, para o tema continuar por cima.
  */
 function ensureStylesheets() {
-  const styles = game.modules.get(MODULE_ID)?.styles ?? [];
-  const wanted = ["sheet-layout.css", "sheet/inventory.css", "sheet/diary.css", "sheet/responsive.css",
-    "sync.css", "chat.css", "combat-bar.css"];
-  const loaded = [...document.querySelectorAll("link[rel='stylesheet']")].map(l => l.getAttribute("href") ?? "");
-  const theme = document.querySelector(`link[href*="modules/${MODULE_ID}/styles/zintharion.css"]`);
-  for ( const file of wanted ) {
-    const path = `modules/${MODULE_ID}/styles/${file}`;
-    if ( [...styles].some(s => String(s).endsWith(path)) || loaded.some(h => h.includes(path)) ) continue;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = foundry.utils.getRoute(path);
-    // Antes do tema, para o tema continuar por cima.
-    if ( theme ) theme.before(link);
-    else document.head.append(link);
-  }
+  const files = ["sheet-layout.css", "sheet/inventory.css", "sheet/diary.css", "sheet/responsive.css",
+    "sync.css", "chat.css", "combat-bar.css", "zintharion.css"];
+  const manifest = [...(game.modules.get(MODULE_ID)?.styles ?? [])].map(String);
+  if ( manifest.some(s => s.endsWith("styles/combat-bar.css")) ) return;
+  const version = game.modules.get(MODULE_ID)?.version ?? "";
+  const style = document.createElement("style");
+  style.dataset.zinFallback = "";
+  style.textContent = files
+    .map(file => `@import "${foundry.utils.getRoute(`modules/${MODULE_ID}/styles/${file}`)}?v=${version}" layer(modules);`)
+    .join(" ");
+  document.head.append(style);
 }
 
 Hooks.once("init", () => {
@@ -154,7 +155,24 @@ Hooks.once("ready", () => {
   try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
   // Barra de combate no rodapé (com o token selecionado).
   try { registerCombatBar(); } catch (err) { console.warn(`${MODULE_ID} | Barra de combate`, err); }
+  warnUntestedSystem();
 });
+
+/**
+ * (GM) O módulo mexe em peças internas da ficha do dnd5e. Se o sistema mudou de versão
+ * principal, avisa uma vez por versão: partes da ficha podem quebrar até o módulo ser atualizado.
+ */
+function warnUntestedSystem() {
+  if ( !game.user.isGM ) return;
+  const tested = game.modules.get(MODULE_ID)?.relationships?.systems?.find?.(s => s.id === "dnd5e")?.compatibility?.verified
+    ?? TESTED_DND5E;
+  const current = game.system.version;
+  if ( String(current).split(".")[0] === String(tested).split(".")[0] ) return;
+  const key = `${MODULE_ID}.untestedSystem`;
+  if ( localStorage.getItem(key) === current ) return;
+  localStorage.setItem(key, current);
+  ui.notifications.warn(game.i18n.format("ZINTHARION.UntestedSystem", { current, tested }), { permanent: true });
+}
 
 // Botão "Site Zintharion" na aba de Atores.
 Hooks.on("renderActorDirectory", (app, element) => {
