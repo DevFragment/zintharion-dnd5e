@@ -76,6 +76,10 @@
       "CombatBarHideHotbar": {
         "Name": "Hide the macro bar",
         "Hint": "While the combat bar is open, Foundry's macro bar is hidden."
+      },
+      "CombatBarAutoSelect": {
+        "Name": "Combat bar: select my token on my turn",
+        "Hint": "When your character's turn comes up, its token is selected and the bar shows up on its own. Does not apply to the GM."
       }
     },
     "Currency": {

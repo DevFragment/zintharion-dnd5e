@@ -210,6 +210,15 @@ export function registerSettings() {
     onChange: () => import("./hud/combat-bar.mjs").then(m => m.refreshCombatBar())
   });
 
+  game.settings.register(MODULE_ID, "combatBarAutoSelect", {
+    name: `${S}.CombatBarAutoSelect.Name`,
+    hint: `${S}.CombatBarAutoSelect.Hint`,
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
   game.settings.register(MODULE_ID, "anomalyVisibility", {
     name: `${S}.AnomalyVisibility.Name`,
     hint: `${S}.AnomalyVisibility.Hint`,

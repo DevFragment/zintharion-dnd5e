@@ -108,6 +108,19 @@ function onCombatTurnChange(combat) {
     .catch(err => console.warn(`${MODULE_ID} | Barra de combate`, err));
 }
 
+/**
+ * Chegou o turno de um personagem meu: seleciona o token dele, e a barra aparece sem precisar
+ * clicar no mapa. Só para jogadores (o Mestre controla muitos tokens) e só na cena que está aberta.
+ */
+function selectMyTurnToken(combat) {
+  if ( game.user.isGM || !game.settings.get(MODULE_ID, "combatBarAutoSelect") ) return;
+  const combatant = combat?.combatant;
+  if ( !combatant?.isOwner || (combat.scene && (combat.scene !== canvas.scene)) ) return;
+  const token = combatant.token?.object;
+  if ( !token || token.controlled ) return;
+  token.control({ releaseOthers: true });
+}
+
 /** Combate encerrado: limpa o que ficou marcado nas fichas. */
 function onDeleteCombat(combat) {
   if ( !game.users.activeGM?.isSelf ) return;
@@ -630,6 +643,10 @@ export function registerCombatBar() {
     Hooks.on(hook, () => refreshCombatBar());
   }
   Hooks.on("combatTurnChange", onCombatTurnChange);
+  // Início do combate (rodada 0 → 1) e troca de turno: seleciona o token de quem é a vez.
+  Hooks.on("updateCombat", (combat, changes) => {
+    if ( ("turn" in changes) || ("round" in changes) ) selectMyTurnToken(combat);
+  });
   Hooks.on("deleteCombat", onDeleteCombat);
   Hooks.on("dnd5e.postUseActivity", onPostUseActivity);
 

@@ -76,6 +76,10 @@
       "CombatBarHideHotbar": {
         "Name": "Esconder a barra de macros",
         "Hint": "Enquanto a barra de combate estiver aberta, a barra de macros do Foundry some."
+      },
+      "CombatBarAutoSelect": {
+        "Name": "Barra de combate: selecionar meu token no meu turno",
+        "Hint": "Quando chega a vez do seu personagem, o token dele é selecionado e a barra aparece sozinha. Não vale para o Mestre."
       }
     },
     "Currency": {
