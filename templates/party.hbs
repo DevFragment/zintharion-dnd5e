@@ -66,6 +66,14 @@
     {{/if}}
 
     <footer class="zin-party-request">
+        <span class="zin-party-rest">
+            <button type="button" data-action="requestRest" data-rest="short" data-tooltip="{{ localize "ZINTHARION.Party.RestHint" }}">
+                <i class="fa-solid fa-mug-hot" inert></i> {{ localize "ZINTHARION.Party.ShortRest" }}
+            </button>
+            <button type="button" data-action="requestRest" data-rest="long" data-tooltip="{{ localize "ZINTHARION.Party.RestHint" }}">
+                <i class="fa-solid fa-campground" inert></i> {{ localize "ZINTHARION.Party.LongRest" }}
+            </button>
+        </span>
         <label>
             <span>{{ localize "ZINTHARION.Party.Request" }}</span>
             <select aria-label="{{ localize "ZINTHARION.Party.RequestWhat" }}">

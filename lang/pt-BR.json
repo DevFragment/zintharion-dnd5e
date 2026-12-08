@@ -380,7 +380,14 @@
       "GroupChecks": "Testes de atributo",
       "SaveOf": "Salvaguarda de {ability}",
       "CheckOf": "Teste de {ability}",
-      "Fallback": "Nenhum jogador é dono de um personagem ainda: mostrando todos os personagens do mundo."
+      "Fallback": "Nenhum jogador é dono de um personagem ainda: mostrando todos os personagens do mundo.",
+      "ShortRest": "Descanso curto",
+      "LongRest": "Descanso longo",
+      "RestHint": "Manda ao chat um botão para cada jogador descansar o próprio personagem",
+      "RestFlavor": {
+        "short": "O grupo faz um descanso curto. Cada um clica para descansar o seu personagem.",
+        "long": "O grupo faz um descanso longo. Cada um clica para descansar o seu personagem."
+      }
     }
   },
   "DND5E.SpellLevel10": "10º Círculo",

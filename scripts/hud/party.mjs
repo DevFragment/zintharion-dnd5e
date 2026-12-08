@@ -91,7 +91,8 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openSheet: PartyApp.#onOpenSheet,
       focusToken: PartyApp.#onFocusToken,
-      requestRoll: PartyApp.#onRequestRoll
+      requestRoll: PartyApp.#onRequestRoll,
+      requestRest: PartyApp.#onRequestRest
     }
   };
 
@@ -176,6 +177,31 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( !token ) return actor?.sheet.render(true);
     token.control({ releaseOthers: !event.shiftKey });
     canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
+  }
+
+  /**
+   * Pedido de descanso no chat, o mesmo do Grupo do dnd5e: cada jogador clica e descansa o próprio
+   * personagem (no curto, escolhe os dados de vida). O Mestre não descansa ninguém à força.
+   */
+  async _requestRest(type) {
+    const rest = CONFIG.DND5E.restTypes?.[type];
+    const { actors } = partyActors();
+    if ( !rest || !actors.length ) return;
+    await ChatMessage.implementation.create({
+      flavor: t(`RestFlavor.${type}`),
+      speaker: ChatMessage.implementation.getSpeaker({ alias: game.user.name }),
+      type: "request",
+      system: {
+        button: { icon: rest.icon ?? "fa-solid fa-bed", label: rest.label },
+        data: { newDay: type === "long", recoverTemp: false, recoverTempMax: false, type },
+        handler: "rest",
+        targets: actors.map(a => ({ actor: a.uuid }))
+      }
+    });
+  }
+
+  static #onRequestRest(_event, target) {
+    return this._requestRest(target.dataset.rest);
   }
 
   /** Manda ao chat um pedido de teste com botão para cada jogador rolar (enriquecedores do dnd5e). */

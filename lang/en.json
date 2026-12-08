@@ -380,7 +380,14 @@
       "GroupChecks": "Ability checks",
       "SaveOf": "{ability} saving throw",
       "CheckOf": "{ability} check",
-      "Fallback": "No player owns a character yet: showing every character in the world."
+      "Fallback": "No player owns a character yet: showing every character in the world.",
+      "ShortRest": "Short rest",
+      "LongRest": "Long rest",
+      "RestHint": "Sends a button to chat so each player rests their own character",
+      "RestFlavor": {
+        "short": "The party takes a short rest. Each player clicks to rest their character.",
+        "long": "The party takes a long rest. Each player clicks to rest their character."
+      }
     }
   },
   "DND5E.SpellLevel10": "10th Level",

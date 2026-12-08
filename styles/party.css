@@ -221,6 +221,8 @@
 .zin-party-request label > span { font-size: 11px; color: var(--zp-muted); }
 .zin-party-request .zin-party-dc-input { flex: 0 0 56px; }
 .zin-party-request input { text-align: center; }
+.zin-party-rest { display: inline-flex; gap: 6px; flex: 0 0 auto; padding-right: 8px; margin-right: 2px; border-right: 1px solid var(--zp-line); }
+.zin-party-rest button { border-color: var(--zp-line) !important; color: var(--zp-parch) !important; }
 .zin-party-request button {
   flex: 0 0 auto;
   width: auto;
