@@ -16,6 +16,7 @@ import { SiteSyncApp } from "./sync/sync-app.mjs";
 import { addSiteSyncButtons, addPendingBuildBanner } from "./sync/sheet-sync.mjs";
 import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { registerCombatBar } from "./hud/combat-bar.mjs";
+import { PartyApp, addPartyDirectoryButton } from "./hud/party.mjs";
 import { buildSummary } from "./sync/summary.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
@@ -33,7 +34,7 @@ registerPlutoniumLevelUp();
  */
 function ensureStylesheets() {
   const files = ["sheet-layout.css", "sheet/inventory.css", "sheet/diary.css", "sheet/responsive.css",
-    "sync.css", "chat.css", "combat-bar.css", "zintharion.css"];
+    "sync.css", "chat.css", "combat-bar.css", "party.css", "zintharion.css"];
   const manifest = [...(game.modules.get(MODULE_ID)?.styles ?? [])].map(String);
   if ( manifest.some(s => s.endsWith("styles/combat-bar.css")) ) return;
   const version = game.modules.get(MODULE_ID)?.version ?? "";
@@ -123,7 +124,9 @@ Hooks.once("init", () => {
       /** O que seria enviado ao site (para inspecionar/depurar). */
       envelope: actor => buildEnvelope(actor),
       summary: actor => buildSummary(actor)
-    }
+    },
+    /** Painel "Grupo" (Mestre). */
+    party: () => PartyApp.open()
   };
 });
 
@@ -179,6 +182,7 @@ Hooks.on("renderActorDirectory", (app, element) => {
   if ( game.system.id !== "dnd5e" ) return;
   const root = element instanceof HTMLElement ? element : element?.[0];
   const actions = root?.querySelector(".header-actions");
+  if ( actions ) addPartyDirectoryButton(actions);
   if ( !actions || actions.querySelector(".zin-site-directory") ) return;
   const button = document.createElement("button");
   button.type = "button";

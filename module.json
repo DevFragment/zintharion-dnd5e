@@ -42,6 +42,7 @@
     "styles/sync.css",
     "styles/chat.css",
     "styles/combat-bar.css",
+    "styles/party.css",
     "styles/zintharion.css"
   ],
   "languages": [

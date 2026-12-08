@@ -1,0 +1,88 @@
+<section class="zin-party">
+    {{#if fallback}}<p class="zin-party-note">{{ localize "ZINTHARION.Party.Fallback" }}</p>{{/if}}
+    {{#if rows.length}}
+    <ol class="zin-party-list">
+        {{#each rows}}
+        <li class="zin-party-row zin-hp-{{ hp.tone }}" data-actor-id="{{ id }}">
+            <button type="button" class="zin-party-portrait" data-action="focusToken"
+                    data-tooltip="{{#if onScene}}{{ localize "ZINTHARION.Party.FocusToken" }}{{else}}{{ localize "ZINTHARION.Party.OpenSheet" }}{{/if}}"
+                    aria-label="{{ name }}">
+                <img src="{{ img }}" alt="">
+                {{#if inspiration}}<span class="zin-party-insp" data-tooltip="{{ localize "ZINTHARION.Party.Inspiration" }}"></span>{{/if}}
+            </button>
+
+            <div class="zin-party-who">
+                <button type="button" class="zin-party-name" data-action="openSheet">{{ name }}</button>
+                <span class="zin-party-sub">{{ subtitle }}{{#if owners}}<em> · {{ owners }}</em>{{/if}}</span>
+            </div>
+
+            <div class="zin-party-hp" data-tooltip="{{ localize "ZINTHARION.Party.HitPoints" }}">
+                <span class="zin-party-hp-fill" style="width: {{ hp.pct }}%"></span>
+                <span class="zin-party-hp-text">
+                    {{#if hp.blank}}—{{else if death}}
+                    <span class="zin-party-death" data-tooltip="{{ localize "ZINTHARION.Party.DeathSaves" }}">
+                        <b class="ok">{{ death.success }}</b>/<b class="bad">{{ death.failure }}</b>
+                    </span>
+                    {{else}}
+                    {{ hp.value }}<small>/{{ hp.max }}</small>{{#if hp.temp}} <em>+{{ hp.temp }}</em>{{/if}}
+                    {{/if}}
+                </span>
+            </div>
+
+            <span class="zin-party-stat zin-party-ac" data-tooltip="{{ localize "ZINTHARION.Party.AC" }}">
+                <span class="zin-glyph" style="--zin-glyph:url('{{ @root.glyphs.shield }}')" aria-hidden="true"></span><b>{{ ac }}</b>
+            </span>
+
+            <span class="zin-party-passives">
+                {{#each passives}}
+                <span class="zin-party-passive" data-tooltip="{{ localize "ZINTHARION.Party.Passive" skill=label }}">
+                    <small>{{ label }}</small><b>{{ value }}</b>
+                </span>
+                {{/each}}
+            </span>
+
+            <span class="zin-party-stat zin-party-dc" data-tooltip="{{ localize "ZINTHARION.Party.SpellDc" }}">
+                {{#if spellDc}}<span class="zin-glyph" style="--zin-glyph:url('{{ @root.glyphs.spells }}')" aria-hidden="true"></span><b>{{ spellDc }}</b>{{/if}}
+            </span>
+
+            <span class="zin-party-flags">
+                {{#if concentration}}
+                <span class="zin-party-chip conc" data-tooltip="{{ localize "ZINTHARION.Party.Concentration" count=concentration }}">
+                    <span class="zin-glyph" style="--zin-glyph:url('{{ @root.glyphs.spells }}')" aria-hidden="true"></span>{{ concentration }}
+                </span>
+                {{/if}}
+                {{#if exhaustion}}
+                <span class="zin-party-chip exh" data-tooltip="{{ localize "ZINTHARION.Party.Exhaustion" }}">
+                    <span class="zin-glyph" style="--zin-glyph:url('{{ @root.glyphs.exhaustion }}')" aria-hidden="true"></span>{{ exhaustion }}
+                </span>
+                {{/if}}
+                {{#each statuses}}<img src="{{ img }}" alt="{{ label }}" data-tooltip="{{ label }}">{{/each}}
+            </span>
+        </li>
+        {{/each}}
+    </ol>
+    {{else}}
+    <p class="zin-party-empty">{{ localize "ZINTHARION.Party.Empty" }}</p>
+    {{/if}}
+
+    <footer class="zin-party-request">
+        <label>
+            <span>{{ localize "ZINTHARION.Party.Request" }}</span>
+            <select aria-label="{{ localize "ZINTHARION.Party.RequestWhat" }}">
+                {{#each choices}}
+                <optgroup label="{{ group }}">
+                    {{#each options}}<option value="{{ value }}" {{#if (eq value @root.last.roll)}}selected{{/if}}>{{ label }}</option>{{/each}}
+                </optgroup>
+                {{/each}}
+            </select>
+        </label>
+        <label class="zin-party-dc-input">
+            <span>{{ localize "ZINTHARION.Party.Dc" }}</span>
+            <input type="text" inputmode="numeric" maxlength="2" value="{{ last.dc }}" placeholder="—">
+        </label>
+        <button type="button" data-action="requestRoll">
+            <span class="zin-glyph" style="--zin-glyph:url('{{ glyphs.skills }}')" aria-hidden="true"></span>
+            {{ localize "ZINTHARION.Party.RequestSend" }}
+        </button>
+    </footer>
+</section>

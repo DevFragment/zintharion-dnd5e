@@ -1,0 +1,237 @@
+/* Painel "Grupo" do Mestre: uma linha por personagem, mesmas cores da barra de combate. */
+
+.zin-party-app {
+  --zp-ink: #071318;
+  --zp-slate: #0C1E24;
+  --zp-line: #2B4B52;
+  --zp-gold: #C9A84C;
+  --zp-gold-hi: #F0CF7A;
+  --zp-parch: #ECE6D6;
+  --zp-muted: #9DB3AF;
+  --zp-teal: #3CC6B4;
+  --zp-blood: #A8322B;
+  min-width: 620px;
+}
+
+.zin-party-app .window-content {
+  padding: 0;
+  color: var(--zp-parch);
+  background:
+    linear-gradient(180deg, rgba(7, 19, 24, 0.55), rgba(7, 19, 24, 0.9)),
+    url("../assets/bar/panel.webp") 0 0 / 300px repeat,
+    var(--zp-slate);
+}
+
+.zin-party { display: flex; flex-direction: column; min-height: 0; }
+
+.zin-party-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 62vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--zp-line) transparent;
+}
+
+.zin-party-row {
+  display: grid;
+  grid-template-columns: 46px minmax(120px, 1fr) 130px 48px auto 48px minmax(60px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+  border: 1px solid var(--zp-line);
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(12, 30, 36, 0.92), rgba(7, 19, 24, 0.75));
+}
+
+.zin-party-row.zin-hp-down {
+  border-color: var(--zp-blood);
+  box-shadow: inset 3px 0 0 var(--zp-blood);
+}
+
+/* Retrato */
+.zin-party-portrait {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--zp-gold);
+  border-radius: 50%;
+  overflow: visible;
+  background: var(--zp-ink);
+  box-shadow: 0 0 0 2px var(--zp-ink), 0 0 0 3px rgba(201, 168, 76, 0.35);
+  cursor: pointer;
+}
+.zin-party-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border: none;
+  border-radius: 50%;
+}
+.zin-party-row.zin-hp-down .zin-party-portrait img { filter: grayscale(1) brightness(0.6); }
+.zin-party-portrait:hover { box-shadow: 0 0 0 2px var(--zp-ink), 0 0 0 3px var(--zp-gold-hi), 0 0 10px rgba(240, 207, 122, 0.4); }
+
+/* Inspiração: losango dourado no canto do retrato */
+.zin-party-insp {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 13px;
+  height: 13px;
+  background: radial-gradient(circle at 35% 30%, var(--zp-gold-hi), var(--zp-gold) 60%, #6E5A22);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* Nome */
+.zin-party-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.zin-party-name {
+  all: unset;
+  font-family: var(--dnd5e-font-modesto, "Modesto Condensed", serif);
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--zp-gold-hi);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zin-party-name:hover, .zin-party-name:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.zin-party-sub {
+  font-size: 11.5px;
+  color: var(--zp-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zin-party-sub em { font-style: normal; opacity: 0.75; }
+
+/* Vida: barra entalhada com o número por cima */
+.zin-party-hp {
+  position: relative;
+  height: 22px;
+  border: 1px solid var(--zp-line);
+  border-radius: 3px;
+  background: var(--zp-ink);
+  overflow: hidden;
+}
+.zin-party-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #4FB07A, #2A7A4E);
+  transition: width 250ms ease;
+}
+.zin-hp-hurt .zin-party-hp-fill { background: linear-gradient(180deg, #D3A64A, #93702A); }
+.zin-hp-bad .zin-party-hp-fill { background: linear-gradient(180deg, #D0574D, #8E2A23); }
+.zin-party-hp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 12px, rgba(7, 19, 24, 0.45) 12px 13px);
+  pointer-events: none;
+}
+.zin-party-hp-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 2px;
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
+.zin-party-hp-text small { font-weight: 400; opacity: 0.8; }
+.zin-party-hp-text em { font-style: normal; color: #8FD3FF; }
+.zin-party-death b.ok { color: #7EE0A1; }
+.zin-party-death b.bad { color: #FF8A80; }
+
+/* CA, CD e passivas */
+.zin-party-stat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.zin-party-stat .zin-glyph { color: var(--zp-gold); font-size: 15px; }
+.zin-party-dc .zin-glyph { color: #B79CF0; }
+
+.zin-party-passives { display: inline-flex; gap: 4px; }
+.zin-party-passive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 42px;
+  padding: 1px 4px 2px;
+  border: 1px solid var(--zp-line);
+  border-radius: 3px;
+  background: rgba(7, 19, 24, 0.6);
+  line-height: 1.05;
+}
+.zin-party-passive small {
+  font-size: 9.5px;
+  color: var(--zp-muted);
+  max-width: 54px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zin-party-passive b { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Condições, concentração e exaustão */
+.zin-party-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; justify-content: flex-end; }
+.zin-party-flags img { width: 20px; height: 20px; border: none; filter: drop-shadow(0 0 2px #000); }
+.zin-party-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+.zin-party-chip.conc { color: #B79CF0; }
+.zin-party-chip.exh { color: #E0A15A; }
+
+.zin-party-note { margin: 0; padding: 6px 12px 0; font-size: 12px; color: var(--zp-muted); }
+
+.zin-party-empty { margin: 0; padding: 18px; text-align: center; color: var(--zp-muted); }
+
+/* Rodapé: pedir teste */
+.zin-party-request {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--zp-line);
+  background: rgba(7, 19, 24, 0.7);
+}
+.zin-party-request label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.zin-party-request label > span { font-size: 11px; color: var(--zp-muted); }
+.zin-party-request .zin-party-dc-input { flex: 0 0 56px; }
+.zin-party-request input { text-align: center; }
+.zin-party-request button {
+  flex: 0 0 auto;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: var(--zp-gold);
+  color: var(--zp-gold-hi);
+}
+.zin-party-request button:hover { background: rgba(201, 168, 76, 0.15); }
+
+/* Botões na aba de Atores: "Site Zintharion" e "Grupo" dividem a linha */
+.header-actions:has(.zin-party-directory) .zin-site-directory,
+.header-actions .zin-party-directory { flex: 1 1 0; }
