@@ -1,12 +1,6 @@
-/* Arquivos de estilo: layout da ficha, partes da ficha (inventário, diário), janelas menores,
-   sincronização com o site e cartões de chat. O tema de cores vem logo abaixo. */
-@import url("sheet-layout.css");
-@import url("sheet/inventory.css");
-@import url("sheet/diary.css");
-@import url("sheet/responsive.css");
-@import url("sync.css");
-@import url("chat.css");
-@import url("combat-bar.css");
+/* Tema de cores da ficha. Os outros arquivos de estilo (layout, inventário, diário, janelas menores,
+   sincronização, chat e barra de combate) estão listados no module.json, antes deste:
+   com @import o navegador guardava cópias antigas depois de uma atualização. */
 
 /* ==========================================================================
    Zintharion — tema da ficha de personagem (dnd5e 5.x)

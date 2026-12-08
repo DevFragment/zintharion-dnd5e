@@ -22,8 +22,31 @@ import { registerConcentration, triggerArcaneExplosion } from "./concentration.m
 // Plutonium: registrado já no carregamento, antes dos avisos do próprio Plutonium.
 registerPlutoniumLevelUp();
 
+/**
+ * Os estilos estão listados no module.json, mas o servidor só relê esse arquivo quando reinicia.
+ * Se o mundo foi aberto com o manifesto antigo (só zintharion.css), carrega os que faltam.
+ */
+function ensureStylesheets() {
+  const styles = game.modules.get(MODULE_ID)?.styles ?? [];
+  const wanted = ["sheet-layout.css", "sheet/inventory.css", "sheet/diary.css", "sheet/responsive.css",
+    "sync.css", "chat.css", "combat-bar.css"];
+  const loaded = [...document.querySelectorAll("link[rel='stylesheet']")].map(l => l.getAttribute("href") ?? "");
+  const theme = document.querySelector(`link[href*="modules/${MODULE_ID}/styles/zintharion.css"]`);
+  for ( const file of wanted ) {
+    const path = `modules/${MODULE_ID}/styles/${file}`;
+    if ( [...styles].some(s => String(s).endsWith(path)) || loaded.some(h => h.includes(path)) ) continue;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = foundry.utils.getRoute(path);
+    // Antes do tema, para o tema continuar por cima.
+    if ( theme ) theme.before(link);
+    else document.head.append(link);
+  }
+}
+
 Hooks.once("init", () => {
   if ( game.system.id !== "dnd5e" ) return;
+  ensureStylesheets();
   registerSettings();
 
   // Diamante Astral: aparece primeiro na bolsa (maior valor).

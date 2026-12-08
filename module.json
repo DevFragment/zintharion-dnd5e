@@ -27,6 +27,13 @@
     "scripts/main.mjs"
   ],
   "styles": [
+    "styles/sheet-layout.css",
+    "styles/sheet/inventory.css",
+    "styles/sheet/diary.css",
+    "styles/sheet/responsive.css",
+    "styles/sync.css",
+    "styles/chat.css",
+    "styles/combat-bar.css",
     "styles/zintharion.css"
   ],
   "languages": [
