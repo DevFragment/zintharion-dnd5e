@@ -179,3 +179,225 @@ export function addPlutoniumImportButton(app) {
   if ( toggle ) toggle.before(btn);
   else header.append(btn);
 }
+
+/* -------------------------------------------- */
+/*  API do Plutonium                            */
+/* -------------------------------------------- */
+
+/** API pública do Plutonium (null se ele não estiver ativo). */
+export function plutoniumApi() {
+  if ( !isPlutoniumActive() ) return null;
+  return game.modules.get(PLUTONIUM_ID)?.api ?? globalThis.plutonium ?? null;
+}
+
+/** A pessoa pode importar pelo Plutonium? (configuração "papel mínimo" dele) */
+export function canPlutoniumImport() {
+  const api = plutoniumApi();
+  if ( !api?.importer ) return false;
+  let minimum = 1;
+  try { minimum = api.config?.getValue?.("import", "minimumRole") ?? 1; } catch (err) { /* padrão: jogador */ }
+  return game.user.role >= minimum;
+}
+
+/**
+ * Lê "nome|livro" (formato do site e do 5etools) ou { name, source }.
+ * @returns {{name: string, source: string}|null}
+ */
+export function parseRef(ref) {
+  if ( !ref ) return null;
+  if ( typeof ref === "object" ) return ref.name ? { name: String(ref.name), source: ref.source ? String(ref.source) : "" } : null;
+  const [name, source=""] = String(ref).split("|").map(s => s.trim());
+  return name ? { name, source } : null;
+}
+
+/**
+ * Entrada do 5etools (oficial ou homebrew carregada no Plutonium) por nome e livro.
+ * @param {string} prop  Tipo no 5etools: class, race, background, feat, spell, item, monster...
+ */
+export async function findPlutoniumEntry(prop, ref) {
+  const { UrlUtil, DataLoader } = globalThis;
+  const build = UrlUtil?.URL_TO_HASH_BUILDER?.[prop];
+  if ( !ref?.name || !ref?.source || (typeof build !== "function") || (typeof DataLoader?.pCacheAndGet !== "function") ) return null;
+  try {
+    return (await DataLoader.pCacheAndGet(prop, ref.source, build({ name: ref.name, source: ref.source }), { isSilent: true })) ?? null;
+  } catch (err) {
+    console.warn(`${MODULE_ID} | Plutonium: ${prop} "${ref.name}|${ref.source}" não encontrado`, err);
+    return null;
+  }
+}
+
+/** Importador do Plutonium para um tipo, já ligado a esta ficha (como no arrastar do 5etools). */
+async function getImporter(api, prop, actor) {
+  const probe = await api.importer.pGetImporter({ prop });
+  if ( !probe ) return null;
+  const imp = new probe.constructor({ actor });
+  await imp.pInit();
+  return imp;
+}
+
+/**
+ * Importa nesta ficha uma entrada do 5etools com o importador do Plutonium.
+ * Quando há escolhas (classe, espécie, antecedente), abre o assistente dele já na entrada certa.
+ * @returns {Promise<boolean>} false se o Plutonium não estiver ativo ou a entrada não existir.
+ */
+export async function importPlutoniumEntry(actor, prop, ref) {
+  const api = plutoniumApi();
+  if ( !api?.importer?.pGetImporter || !api.importer.ImportOpts || !canPlutoniumImport() ) return false;
+  const ent = await findPlutoniumEntry(prop, parseRef(ref));
+  if ( !ent ) return false;
+  const imp = await getImporter(api, prop, actor);
+  if ( !imp ) return false;
+  const helper = api.importer.ActorMultiImportHelper ? new api.importer.ActorMultiImportHelper({ actor }) : null;
+  await imp.pImportEntry(ent, new api.importer.ImportOpts({ actor }));
+  await helper?.pDoFinalize?.();
+  return true;
+}
+
+/** Espécie com subespécie: no 5etools as duas viram uma entrada só, "Espécie (Subespécie)". */
+export async function importPlutoniumSpecies(actor, species) {
+  const sub = species?.subrace;
+  if ( sub?.name ) {
+    const merged = { name: `${species.name} (${sub.name})`, source: sub.source || species.source };
+    if ( await findPlutoniumEntry("race", merged) ) return importPlutoniumEntry(actor, "race", merged);
+  }
+  return importPlutoniumEntry(actor, "race", species);
+}
+
+/** Abre o importador do Plutonium desta ficha já num modo (magias, talentos, itens...). */
+export async function openPlutoniumImporter(actor, modeId) {
+  const api = plutoniumApi();
+  if ( !api?.importer?.pOpen || !canPlutoniumImport() ) return false;
+  await api.importer.pOpen({ actor, modeId });
+  return true;
+}
+
+/* -------------------------------------------- */
+/*  Itens do site com dados do Plutonium        */
+/* -------------------------------------------- */
+
+let itemNameIndex = null;
+
+/** Índice nome → entrada de todos os itens do Plutonium (oficiais e homebrew), montado uma vez. */
+async function plutoniumItemsByName() {
+  if ( itemNameIndex ) return itemNameIndex;
+  const { DataLoader } = globalThis;
+  const index = new Map();
+  if ( DataLoader?.pCacheAndGetAllSite ) {
+    const lists = await Promise.all([
+      DataLoader.pCacheAndGetAllSite("item", { isSilent: true }),
+      DataLoader.pCacheAndGetAllBrew?.("item", { isSilent: true })
+    ].map(p => Promise.resolve(p).catch(() => [])));
+    for ( const ent of lists.flat() ) {
+      const key = ent?.name?.toLowerCase();
+      if ( key && !index.has(key) ) index.set(key, ent);
+    }
+  }
+  itemNameIndex = index;
+  return index;
+}
+
+/**
+ * Dados completos de um item pelo Plutonium (ataque, dano, propriedades, atividades), sem criar nada.
+ * Com livro, busca a entrada exata; só com nome, procura pelo nome (em inglês, como no 5etools).
+ * @returns {Promise<object|null>} Dados prontos para criar o item no ator.
+ */
+export async function plutoniumItemData(actor, ref) {
+  const api = plutoniumApi();
+  ref = parseRef(ref);
+  if ( !api?.importer?.pGetImporter || !api.importer.ImportOpts || !ref ) return null;
+  try {
+    const ent = ref.source ? await findPlutoniumEntry("item", ref)
+      : (await plutoniumItemsByName()).get(ref.name.toLowerCase());
+    if ( !ent ) return null;
+    const imp = await getImporter(api, "item", actor);
+    const summary = await imp?.pImportEntry(ent, new api.importer.ImportOpts({ actor, isDataOnly: true }));
+    const doc = summary?.imported?.[0]?.document;
+    if ( !doc ) return null;
+    const data = foundry.utils.deepClone(doc.toObject?.() ?? doc);
+    delete data._id;
+    return data;
+  } catch (err) {
+    console.warn(`${MODULE_ID} | Plutonium: dados do item "${ref.name}"`, err);
+    return null;
+  }
+}
+
+/**
+ * Referência do 5etools guardada pelo Plutonium no item (nome|livro), para o site.
+ * O código do Plutonium é "nome_livro" em minúsculas; o nome do item no Foundry mantém as maiúsculas.
+ */
+export function plutoniumRefOf(item) {
+  const flags = item?.flags?.[PLUTONIUM_ID];
+  if ( !flags?.source || !flags?.hash ) return null;
+  const prop = flags.propDroppable ?? null;
+  // 1) Nome exato, se a entrada já estiver carregada no Plutonium.
+  let name = null;
+  try { name = globalThis.DataLoader?.getFromCache?.(prop ?? flags.page, flags.source, flags.hash)?.name ?? null; } catch (err) { /* sem cache */ }
+  // 2) Subclasse: o código é o da classe + a subclasse; o nome do item (em inglês, do Plutonium) é o da subclasse.
+  if ( !name && (prop === "subclass") ) name = item.name;
+  // 3) Primeira parte do código ("nome_livro", em minúsculas).
+  if ( !name ) {
+    const [encoded] = String(flags.hash).split(globalThis.HASH_PART_SEP ?? ",")[0].split(globalThis.HASH_LIST_SEP ?? "_");
+    try { name = decodeURIComponent(encoded); } catch (err) { name = encoded; }
+    if ( item.name?.toLowerCase() === name.toLowerCase() ) name = item.name;
+  }
+  return { name, source: String(flags.source), prop };
+}
+
+/* -------------------------------------------- */
+/*  Atalhos do Plutonium nas abas               */
+/* -------------------------------------------- */
+
+/** Botões por aba: importador já no modo certo, e a Loja no Inventário. */
+const TAB_SHORTCUTS = {
+  inventory: [
+    { modeId: "items", icon: "fa-solid fa-book-atlas", label: "ImportItems" },
+    { shop: true, icon: "fa-solid fa-store", label: "OpenShop" }
+  ],
+  features: [
+    { modeId: "feats", icon: "fa-solid fa-medal", label: "ImportFeats" },
+    { modeId: "other-options-and-features", icon: "fa-solid fa-book-atlas", label: "ImportOptions" }
+  ],
+  spells: [
+    { modeId: "spells", icon: "fa-solid fa-book-atlas", label: "ImportSpells" }
+  ]
+};
+
+/**
+ * Coloca os atalhos do Plutonium na barra de busca de Inventário, Características e Magias.
+ * Só aparecem para quem pode editar a ficha e importar pelo Plutonium.
+ */
+export function addPlutoniumTabButtons(app) {
+  const actor = app.actor ?? app.document;
+  if ( !app.isEditable || !canPlutoniumImport() ) return;
+  const api = plutoniumApi();
+  for ( const [tab, shortcuts] of Object.entries(TAB_SHORTCUTS) ) {
+    const bar = app.element?.querySelector(`.tab[data-tab="${tab}"] .inventory-element > .middle`);
+    if ( !bar || bar.querySelector(".zin-plut-tools") ) continue;
+    const group = document.createElement("div");
+    group.className = "zin-plut-tools";
+    for ( const shortcut of shortcuts ) {
+      if ( shortcut.shop && (typeof api?.equipmentShop?.pOpen !== "function") ) continue;
+      const label = game.i18n.localize(`ZINTHARION.Plutonium.${shortcut.label}`);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zin-tool zin-plut-tool always-interactive";
+      btn.dataset.tooltip = label;
+      btn.setAttribute("aria-label", label);
+      btn.innerHTML = `<i class="${shortcut.icon}" inert></i>`;
+      btn.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          if ( shortcut.shop ) await api.equipmentShop.pOpen({ actor });
+          else await openPlutoniumImporter(actor, shortcut.modeId);
+        } catch (err) {
+          console.error(`${MODULE_ID} | Plutonium`, err);
+          ui.notifications.error(game.i18n.localize("ZINTHARION.Plutonium.OpenFailed"));
+        }
+      });
+      group.append(btn);
+    }
+    if ( group.children.length ) bar.append(group);
+  }
+}

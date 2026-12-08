@@ -191,7 +191,10 @@
       "RestoreHint": "The website has the full sheet of <b>{site}</b> (class, features, spells, items and effects) from the last send. It will <b>replace</b> everything on <b>{name}</b>. Continue?",
       "Restored": "{name}: full sheet restored from the website ({count} field(s) updated with website changes made after the send).",
       "FullSheetTag": "full sheet saved",
-      "ImportPullFailed": "{name} was created, but the website sheet did not arrive: {error}. Click Receive on the sheet to try again."
+      "ImportPullFailed": "{name} was created, but the website sheet did not arrive: {error}. Click Receive on the sheet to try again.",
+      "BuildImport": "Import",
+      "BuildImportHint": "Opens Plutonium on this website choice",
+      "BuildImportNotFound": "{name} was not found in Plutonium (the book or homebrew may not be loaded). Opening the search."
     },
     "Concentration": {
       "Breakdown": "<i class=\"fas fa-brain\" inert></i> Base DC <b>{base}</b> + {count} maintained spells (<b>+{modifier}</b>) = DC <b>{dc}</b>",
@@ -235,6 +238,21 @@
       "Toggle": "Expand or collapse",
       "ExpandAll": "Expand all",
       "CollapseAll": "Collapse all"
+    },
+    "Plutonium": {
+      "ImportItems": "Import items (Plutonium)",
+      "OpenShop": "Equipment Shop (Plutonium)",
+      "ImportFeats": "Import feats (Plutonium)",
+      "ImportOptions": "Import class options and other features (Plutonium)",
+      "ImportSpells": "Import spells (Plutonium)",
+      "OpenFailed": "Could not open Plutonium. See the console (F12)."
+    },
+    "LevelUp": {
+      "Title": "Level up",
+      "Question": "{name} is now level {level}. Send the sheet to the website now?",
+      "PushNow": "Send to website",
+      "Later": "Later",
+      "AboveXp": "{name} is level {level}, but {xp} XP only allows level {allowed} in the Zintharion table."
     }
   },
   "DND5E.SpellLevel10": "10th Level",

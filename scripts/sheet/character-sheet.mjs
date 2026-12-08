@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../constants.mjs";
 import { getRank } from "../ranks.mjs";
-import { addPlutoniumImportButton } from "../compat/plutonium.mjs";
+import { addPlutoniumImportButton, addPlutoniumTabButtons } from "../compat/plutonium.mjs";
 import { enhanceInventory } from "./collapse.mjs";
 import {
   bindDiary, flushDiary, onDiaryAdd, onDiaryCollapse, onDiaryDelete, onDiaryToggle, prepareDiaryContext
@@ -201,6 +201,7 @@ export function createZintharionCharacterSheet() {
       try { addPlutoniumImportButton(this); } catch (err) { console.warn(`${MODULE_ID} | Plutonium Import`, err); }
       try {
         enhanceInventory(this);
+        addPlutoniumTabButtons(this);
         bindDiary(this);
       } catch (err) {
         console.warn(`${MODULE_ID} | Inventário/Diário`, err);
@@ -348,7 +349,9 @@ export function createZintharionCharacterSheet() {
       context.zinShowRank = game.settings.get(MODULE_ID, "showRank") && !!rank;
       context.zinRankTooltip = rank ? game.i18n.format("ZINTHARION.Sheet.Rank", { rank: rank.rank }) : "";
       context.zinLevel = level;
-      context.zinHeaderArt = context.portrait?.src ?? actor.img;
+      // O url() vai numa variável CSS: caminho relativo seria lido a partir da pasta do CSS (404).
+      const art = context.portrait?.src ?? actor.img ?? "";
+      context.zinHeaderArt = (art && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(art)) ? foundry.utils.getRoute(art) : art;
       // Só mostra a CD se a ficha tiver atributo de conjuração (sem classe conjuradora sairia "CD 9 ()").
       context.zinSpellDC = system.attributes?.spellcasting ? (system.attributes?.spell?.dc ?? null) : null;
       context.zinSpellAbility = CONFIG.DND5E.abilities[system.attributes?.spellcasting]?.abbreviation ?? "";

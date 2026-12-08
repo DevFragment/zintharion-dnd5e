@@ -71,6 +71,17 @@
   white-space: nowrap; font-size: 0.9em; line-height: 1;
 }
 .zin-build-banner .zin-build-actions .zin-build-dismiss { width: 26px; padding: 0; }
+/* Importar cada escolha do site pelo Plutonium */
+.zin-build-banner .zin-build-steps .zin-build-import {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  width: auto; height: 22px; min-height: 0; margin-left: 0.2rem; padding: 0 0.55rem;
+  border: 1px solid var(--zs-gold); border-radius: 11px;
+  background: color-mix(in srgb, var(--zs-gold) 18%, transparent);
+  color: var(--zs-gold); font-size: 0.85em; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.zin-build-banner .zin-build-steps .zin-build-import i { font-size: 0.85em; color: inherit; }
+.zin-build-banner .zin-build-steps .zin-build-import:hover { color: #fff; box-shadow: 0 0 6px color-mix(in srgb, var(--zs-gold) 60%, transparent); }
+.zin-build-banner .zin-build-steps .zin-build-import:disabled { opacity: 0.5; cursor: progress; }
 
 /* ============================================ */
 /*  Janela "Site Zintharion" no tema da ficha    */

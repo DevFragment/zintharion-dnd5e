@@ -14,6 +14,7 @@ import { patchDnd5eTranslations } from "./compat/i18n-ptbr.mjs";
 import { buildEnvelope, pullActor, pushActor, importSiteCharacter } from "./sync/sync.mjs";
 import { SiteSyncApp } from "./sync/sync-app.mjs";
 import { addSiteSyncButtons, addPendingBuildBanner } from "./sync/sheet-sync.mjs";
+import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { buildSummary } from "./sync/summary.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
@@ -125,6 +126,8 @@ Hooks.once("ready", () => {
   if ( game.user.isGM ) detectRankEmblems().catch(err => console.warn(`${MODULE_ID} | Emblemas`, err));
   // Plutonium: Diamante Astral conta como dinheiro na Loja de Equipamentos.
   try { patchPlutoniumCurrency(); } catch (err) { console.warn(`${MODULE_ID} | Plutonium`, err); }
+  // Subir de nível: confere o XP e oferece enviar ao site.
+  try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
 });
 
 // Botão "Site Zintharion" na aba de Atores.

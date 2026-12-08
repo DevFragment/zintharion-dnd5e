@@ -42,6 +42,20 @@
   flex: none;
 }
 
+/* Atalhos do Plutonium (importar, loja): separados dos botões de abrir/fechar por uma linha */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-plut-tools {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  padding-left: 6px;
+  border-left: 1px solid var(--zin-line);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-tool.zin-plut-tool {
+  border-color: rgba(217, 178, 76, 0.45);
+  color: var(--zin-gold);
+}
+
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-tool {
   display: grid;
   place-items: center;

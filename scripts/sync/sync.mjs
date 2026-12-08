@@ -10,6 +10,7 @@ import {
   DETAIL_FIELDS, PHYSICAL_TYPES, actorFields, actorUpdateFromFields, htmlToText, itemKey, mergeFields, siteItemIdOf
 } from "./fields.mjs";
 import { buildSummary } from "./summary.mjs";
+import { parseRef, plutoniumItemData, plutoniumRefOf } from "../compat/plutonium.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const i18n = (key, data) => (data ? game.i18n.format(`ZINTHARION.Sync.${key}`, data) : game.i18n.localize(`ZINTHARION.Sync.${key}`));
@@ -132,9 +133,25 @@ async function findItemByName(name) {
   return doc ? game.items.fromCompendium(doc) : null;
 }
 
-/** Dados de um item novo no ator, a partir de um item do site. */
-async function itemDataFromSite(siteItem) {
-  let data = await findItemByName(siteItem.name);
+/**
+ * Dados de um item novo no ator, a partir de um item do site. Ordem:
+ * 1) referência do 5etools no site (nome|livro): item completo pelo Plutonium;
+ * 2) mesmo nome no mundo ou nos compêndios;
+ * 3) mesmo nome nos dados do Plutonium (oficiais e homebrew, nomes em inglês);
+ * 4) item simples com o que o site tem.
+ */
+async function itemDataFromSite(siteItem, actor) {
+  const ref = parseRef(siteItem.ref);
+  let data = (ref?.source ? await plutoniumItemData(actor, ref) : null)
+    ?? await findItemByName(siteItem.name)
+    ?? await plutoniumItemData(actor, { name: ref?.name ?? siteItem.name });
+  // O nome do site vale (pode estar em português); a descrição do site entra se o item não tiver uma.
+  if ( data && (ref || siteItem.name) ) {
+    if ( siteItem.name ) data.name = siteItem.name;
+    if ( siteItem.description && !data.system?.description?.value ) {
+      foundry.utils.setProperty(data, "system.description.value", `<p>${escape(siteItem.description).replace(/\n/g, "<br>")}</p>`);
+    }
+  }
   if ( !data ) {
     const base = ITEM_TYPES[siteItem.type] ?? ITEM_TYPES.OTHER;
     data = foundry.utils.mergeObject({
@@ -162,6 +179,8 @@ async function itemDataFromSite(siteItem) {
 export async function pullActor(actor, { silent=false, force=false }={}) {
   const characterId = await ensureLink(actor);
   if ( !characterId ) return false;
+  // Marca (só na memória) que a ficha está recebendo do site: classes que entram agora não são "subir de nível".
+  actor._zinPullStartedAt = Date.now();
 
   const data = await withLinkConflict(force => siteRequest(`/api/foundry/characters/${characterId}/pull`, {
     query: { actorId: actor.id, worldId: game.world.id, force: force ? 1 : undefined }
@@ -341,7 +360,7 @@ async function applySiteItems(actor, data, next, changed) {
       }
       if ( Object.keys(patch).length > 1 ) updates.push(patch);
     } else if ( (qty > 0) && siteItem ) {
-      creations.push(await itemDataFromSite({ ...siteItem, quantity: qty }));
+      creations.push(await itemDataFromSite({ ...siteItem, quantity: qty }, actor));
     }
   }
 
@@ -361,6 +380,28 @@ async function applySiteItems(actor, data, next, changed) {
 /*  Enviar                                      */
 /* -------------------------------------------- */
 
+const refString = ref => (ref?.name ? `${ref.name}|${ref.source ?? ""}` : null);
+
+/**
+ * Escolhas da ficha com a referência do 5etools que o Plutonium guarda em cada item:
+ * classes (com nível e subclasse), espécie, antecedente e talentos. O site usa para saber
+ * exatamente qual entrada é cada uma (inclusive homebrew).
+ */
+function buildRefs(actor) {
+  const ref = item => plutoniumRefOf(item);
+  const classes = actor.items.filter(i => i.type === "class").map(cls => {
+    const sub = actor.items.find(i => (i.type === "subclass") && (i.system.classIdentifier === (cls.identifier ?? cls.system.identifier)));
+    return { name: cls.name, level: cls.system.levels ?? 0, ref: refString(ref(cls)), subclass: sub ? { name: sub.name, ref: refString(ref(sub)) } : null };
+  });
+  const one = type => {
+    const item = actor.items.find(i => i.type === type);
+    return item ? { name: item.name, ref: refString(ref(item)) } : null;
+  };
+  const feats = actor.items.filter(i => (i.type === "feat") && (i.system.type?.value === "feat"))
+    .map(i => ({ name: i.name, ref: refString(ref(i)) }));
+  return { classes, species: one("race"), background: one("background"), feats };
+}
+
 /** Pacote enviado ao site: campos salvos, itens novos, resumo calculado, ator completo e controle. */
 export function buildEnvelope(actor) {
   const newItems = actor.items
@@ -372,7 +413,8 @@ export function buildEnvelope(actor) {
       quantity: Number(i._source.system.quantity ?? 1) || 0,
       equipped: !!i._source.system.equipped,
       attuned: !!i._source.system.attuned,
-      description: htmlToText(i._source.system.description?.value ?? "").slice(0, 1000)
+      description: htmlToText(i._source.system.description?.value ?? "").slice(0, 1000),
+      ref: refString(plutoniumRefOf(i))
     }));
 
   return {
@@ -389,6 +431,7 @@ export function buildEnvelope(actor) {
     },
     fields: actorFields(actor),
     newItems,
+    refs: buildRefs(actor),
     summary: buildSummary(actor),
     source: actor.toObject()
   };

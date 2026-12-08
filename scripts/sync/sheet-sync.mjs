@@ -3,7 +3,9 @@
  * e o aviso de montagem pelo Plutonium para fichas criadas no site.
  */
 import { MODULE_ID } from "../constants.mjs";
-import { openPlutoniumImport } from "../compat/plutonium.mjs";
+import {
+  canPlutoniumImport, importPlutoniumEntry, importPlutoniumSpecies, openPlutoniumImport, openPlutoniumImporter
+} from "../compat/plutonium.mjs";
 import { siteConfig } from "./api.mjs";
 import { getLink, pullActor, pushActor } from "./sync.mjs";
 
@@ -105,26 +107,41 @@ export function addPendingBuildBanner(app) {
 
   const steps = [];
   const legacy = build.legacy ?? {};
+  const hasType = type => actor.items.some(i => i.type === type);
+  const classItems = actor.items.filter(i => i.type === "class");
+  // Classe pronta: mesmo nome; com uma classe só no site, qualquer classe importada conta (o nome pode vir traduzido).
+  const classDone = cls => classItems.some(i => i.name.toLowerCase() === String(cls.name).toLowerCase())
+    || (((build.classes?.length ?? 0) <= 1) && classItems.length > 0);
   if ( !build.classes?.length && legacy.class ) {
-    steps.push({ done: actor.items.some(i => i.type === "class"), label: i18n("BuildClass"), text: legacy.class });
+    steps.push({ done: hasType("class"), label: i18n("BuildClass"), text: legacy.class, modeId: "classes-subclasses" });
   }
   if ( !build.species && legacy.race ) {
-    steps.push({ done: actor.items.some(i => i.type === "race"), label: i18n("BuildSpecies"), text: legacy.race });
+    steps.push({ done: hasType("race"), label: i18n("BuildSpecies"), text: legacy.race, modeId: "races-and-subraces" });
   }
   if ( !build.background && legacy.background ) {
-    steps.push({ done: actor.items.some(i => i.type === "background"), label: i18n("BuildBackground"), text: legacy.background });
+    steps.push({ done: hasType("background"), label: i18n("BuildBackground"), text: legacy.background, modeId: "backgrounds" });
   }
   for ( const cls of build.classes ?? [] ) {
     const sub = cls.subclass ? ` · ${refLabel(cls.subclass)}` : "";
-    steps.push({ done: actor.items.some(i => i.type === "class"), label: i18n("BuildClass"), text: `${refLabel(cls)}, ${i18n("Level")} ${cls.level}${sub}` });
+    steps.push({
+      done: classDone(cls), label: i18n("BuildClass"), text: `${refLabel(cls)}, ${i18n("Level")} ${cls.level}${sub}`,
+      prop: "class", ref: cls, modeId: "classes-subclasses"
+    });
   }
   if ( build.species ) {
     const sub = build.species.subrace ? ` · ${refLabel(build.species.subrace)}` : "";
-    steps.push({ done: actor.items.some(i => i.type === "race"), label: i18n("BuildSpecies"), text: `${refLabel(build.species)}${sub}` });
+    steps.push({
+      done: hasType("race"), label: i18n("BuildSpecies"), text: `${refLabel(build.species)}${sub}`,
+      species: build.species, modeId: "races-and-subraces"
+    });
   }
   if ( build.background ) {
-    steps.push({ done: actor.items.some(i => i.type === "background"), label: i18n("BuildBackground"), text: refLabel(build.background) });
+    steps.push({
+      done: hasType("background"), label: i18n("BuildBackground"), text: refLabel(build.background),
+      prop: "background", ref: build.background, modeId: "backgrounds"
+    });
   }
+  const canImport = app.isEditable && canPlutoniumImport();
 
   // Faixa fina entre o cabeçalho e as abas (no topo ela ficaria atrás da barra da janela).
   const banner = document.createElement("section");
@@ -132,10 +149,12 @@ export function addPendingBuildBanner(app) {
   banner.dataset.tooltip = i18n("BuildHint");
   banner.innerHTML = `
     <strong class="zin-build-title"><i class="fa-solid fa-hammer" inert></i> ${i18n("BuildTitle")}</strong>
-    <ul class="zin-build-steps">${steps.map(s => `
+    <ul class="zin-build-steps">${steps.map((s, i) => `
       <li class="${s.done ? "done" : ""}">
         <i class="fa-solid ${s.done ? "fa-circle-check" : "fa-circle"}" inert></i>
-        <span class="zin-build-label">${s.label}</span> ${s.text}
+        <span class="zin-build-label">${s.label}</span> ${foundry.utils.escapeHTML(s.text)}
+        ${(canImport && !s.done) ? `<button type="button" class="zin-build-import" data-step="${i}"
+          data-tooltip="${i18n("BuildImportHint")}"><i class="fa-solid fa-download" inert></i> ${i18n("BuildImport")}</button>` : ""}
       </li>`).join("")}
     </ul>
     <div class="zin-build-actions">
@@ -146,6 +165,28 @@ export function addPendingBuildBanner(app) {
     if ( !openPlutoniumImport(app, event) ) ui.notifications.warn(i18n("BuildNoPlutonium"));
   });
   banner.querySelector('[data-zin="dismiss"]')?.addEventListener("click", () => actor.unsetFlag(MODULE_ID, "pendingBuild"));
+  // Importar: abre o assistente do Plutonium já na escolha do site; sem ela, o importador no modo certo.
+  for ( const button of banner.querySelectorAll(".zin-build-import") ) {
+    button.addEventListener("click", async event => {
+      event.preventDefault();
+      const step = steps[Number(button.dataset.step)];
+      if ( !step ) return;
+      button.disabled = true;
+      try {
+        let ok = false;
+        if ( step.species ) ok = await importPlutoniumSpecies(actor, step.species);
+        else if ( step.prop ) ok = await importPlutoniumEntry(actor, step.prop, step.ref);
+        if ( !ok && (step.prop || step.species) ) ui.notifications.info(i18n("BuildImportNotFound", { name: step.text }));
+        if ( !ok ) ok = await openPlutoniumImporter(actor, step.modeId);
+        if ( !ok ) ui.notifications.warn(i18n("BuildNoPlutonium"));
+      } catch (err) {
+        console.error(`${MODULE_ID} | Plutonium`, err);
+        ui.notifications.error(err.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 
   const header = content.querySelector(":scope > .sheet-header");
   if ( header ) header.after(banner);
