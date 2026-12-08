@@ -1,0 +1,651 @@
+/* ==========================================================================
+   Barra de combate Zintharion (rodapé da tela)
+   ========================================================================== */
+
+.zin-combat-bar {
+  --zb-navy: #0A1A24;
+  --zb-deep: #0F2B33;
+  --zb-panel: #143842;
+  --zb-line: #2A5560;
+  --zb-teal: #3CC6B4;
+  --zb-gold: #D9B24C;
+  --zb-light: #EDE6D3;
+  --zb-muted: #A9C4C0;
+  --zb-slot: 44px;
+
+  position: relative;
+  pointer-events: all;
+  /* Cabe no espaço do meio e deixa livre a caixa de mensagem do chat, à direita */
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: min(1040px, calc(100% - 72px));
+  margin: 0 0 6px 6px;
+  color: var(--zb-light);
+  font-family: var(--font-body, "Signika"), sans-serif;
+  font-size: 13px;
+  background: linear-gradient(180deg, rgba(20, 56, 66, 0.97), rgba(10, 26, 36, 0.98));
+  border: 1px solid rgba(217, 178, 76, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+body.zin-bar-hide-hotbar #hotbar {
+  display: none;
+}
+
+/* ---------- Faixa de cima: recursos do turno ---------- */
+
+.zin-combat-bar .zin-bar-top {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 12px;
+  background: var(--zb-navy);
+  border: 1px solid rgba(217, 178, 76, 0.55);
+  border-radius: 14px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.zin-combat-bar .zin-bar-economy {
+  display: flex;
+  gap: 6px;
+}
+
+.zin-combat-bar button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zin-combat-bar .zin-eco {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.zin-combat-bar .zin-eco span,
+.zin-combat-bar .zin-slot-eco {
+  display: block;
+  background: currentColor;
+}
+
+/* Ação = círculo verde, Ação bônus = triângulo laranja, Reação = losango roxo */
+.zin-combat-bar .zin-eco-action { color: #4FC36E; }
+.zin-combat-bar .zin-eco-bonus { color: #F0973A; }
+.zin-combat-bar .zin-eco-reaction { color: #B27CF0; }
+
+.zin-combat-bar .zin-eco.zin-eco-action span { width: 15px; height: 15px; border-radius: 50%; }
+.zin-combat-bar .zin-eco.zin-eco-bonus span { width: 17px; height: 15px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.zin-combat-bar .zin-eco.zin-eco-reaction span { width: 15px; height: 15px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+.zin-combat-bar .zin-eco.zin-used span { opacity: 0.22; }
+.zin-combat-bar .zin-eco.zin-idle span { opacity: 0.55; }
+
+.zin-combat-bar .zin-bar-slotrow {
+  display: flex;
+  gap: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-bar-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.zin-combat-bar .zin-bar-slots b {
+  font-size: 11px;
+  color: var(--zb-gold);
+  margin-right: 2px;
+}
+
+.zin-combat-bar .zin-bar-slots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1px solid var(--zb-teal);
+}
+
+.zin-combat-bar .zin-bar-slots i.zin-pip-on {
+  background: var(--zb-teal);
+}
+
+.zin-combat-bar .zin-bar-chips:empty { display: none; }
+
+.zin-combat-bar .zin-bar-chips {
+  display: flex;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-bar-chip {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(178, 124, 240, 0.18);
+  color: #D9C2FA;
+}
+
+.zin-combat-bar .zin-bar-chip.zin-chip-exh {
+  background: rgba(224, 90, 70, 0.2);
+  color: #F4B3A6;
+}
+
+/* ---------- Corpo ---------- */
+
+.zin-combat-bar .zin-bar-main {
+  display: grid;
+  grid-template-columns: 112px auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  padding: 12px 10px 4px;
+}
+
+/* Retrato */
+
+.zin-combat-bar .zin-bar-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.zin-combat-bar .zin-bar-portrait {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--zb-gold);
+  background: var(--zb-navy);
+  overflow: visible;
+}
+
+.zin-combat-bar .zin-bar-portrait img {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.zin-combat-bar .zin-bar-ac {
+  position: absolute;
+  right: -10px;
+  bottom: -4px;
+  width: 30px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.zin-combat-bar .zin-bar-ac i {
+  position: absolute;
+  inset: 0;
+  font-size: 30px;
+  color: var(--zb-panel);
+  -webkit-text-stroke: 1.5px var(--zb-gold);
+}
+
+.zin-combat-bar .zin-bar-ac b {
+  position: relative;
+  font-size: 13px;
+  color: var(--zb-light);
+}
+
+.zin-combat-bar .zin-bar-statuses {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zin-combat-bar .zin-bar-statuses img {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: rgba(10, 26, 36, 0.85);
+  border-radius: 4px;
+}
+
+.zin-combat-bar .zin-bar-hp {
+  position: relative;
+  width: 104px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--zb-line);
+  border-radius: 9px;
+  background: var(--zb-navy);
+  overflow: hidden;
+}
+
+.zin-combat-bar .zin-bar-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #1F8F5A, #3FCB7E);
+}
+
+.zin-combat-bar .zin-bar-hp.zin-hp-hurt .zin-bar-hp-fill { background: linear-gradient(90deg, #A8741C, #E0A93A); }
+.zin-combat-bar .zin-bar-hp.zin-hp-bad .zin-bar-hp-fill { background: linear-gradient(90deg, #8E1F1F, #D14444); }
+
+.zin-combat-bar .zin-bar-hp-text {
+  position: relative;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+
+.zin-combat-bar .zin-bar-hp-text em {
+  font-style: normal;
+  color: #8FD3FF;
+}
+
+.zin-combat-bar .zin-bar-name {
+  max-width: 108px;
+  font-family: var(--dnd5e-font-modesto), serif;
+  font-size: 15px;
+  color: var(--zb-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.zin-combat-bar .zin-bar-speed {
+  font-size: 11px;
+  color: var(--zb-muted);
+}
+
+/* Armas equipadas */
+
+.zin-combat-bar .zin-bar-weapons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding-right: 10px;
+  border-right: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-slot.zin-slot-weapon {
+  --zb-slot: 50px;
+}
+
+.zin-combat-bar .zin-slot-blank {
+  display: grid;
+  place-items: center;
+  color: var(--zb-line);
+  font-size: 18px;
+  cursor: default;
+}
+
+/* Grade de ícones */
+
+.zin-combat-bar .zin-bar-body {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--zb-line) transparent;
+}
+
+.zin-combat-bar .zin-bar-section {
+  flex: none;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zin-combat-bar .zin-bar-section + .zin-bar-section {
+  padding-left: 12px;
+  border-left: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-bar-section h4 {
+  margin: 0;
+  border: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--zb-muted);
+}
+
+.zin-combat-bar .zin-bar-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, var(--zb-slot));
+  grid-auto-columns: var(--zb-slot);
+  gap: 4px;
+}
+
+.zin-combat-bar .zin-slot {
+  position: relative;
+  width: var(--zb-slot);
+  height: var(--zb-slot);
+  padding: 0;
+  border: 1px solid var(--zb-line);
+  border-radius: 6px;
+  background: var(--zb-navy);
+  overflow: hidden;
+  transition: border-color 0.12s ease, transform 0.12s ease, filter 0.12s ease;
+}
+
+.zin-combat-bar button.zin-slot:hover {
+  border-color: var(--zb-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--zb-gold), 0 4px 10px rgba(0, 0, 0, 0.5);
+  overflow: visible;
+}
+
+.zin-combat-bar .zin-slot img {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.zin-combat-bar .zin-slot-common {
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: var(--zb-gold);
+  background: radial-gradient(circle at 50% 35%, var(--zb-panel), var(--zb-navy));
+}
+
+.zin-combat-bar .zin-slot .zin-slot-eco {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  filter: drop-shadow(0 0 1px #000);
+}
+
+.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-action { border-radius: 50%; }
+.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-bonus { width: 9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-reaction { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+.zin-combat-bar .zin-slot-level {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--zb-gold);
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+.zin-combat-bar .zin-slot-badge {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--zb-light);
+  background: rgba(10, 26, 36, 0.8);
+  border-radius: 3px;
+}
+
+/* Gasto neste turno ou sem usos/espaços */
+.zin-combat-bar .zin-slot.zin-spent img,
+.zin-combat-bar .zin-slot.zin-spent i,
+.zin-combat-bar .zin-slot.zin-empty img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.zin-combat-bar .zin-slot.zin-empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.25) 6px 8px);
+}
+
+.zin-combat-bar .zin-bar-empty {
+  margin: auto 0;
+  color: var(--zb-muted);
+  font-style: italic;
+}
+
+/* Lado direito */
+
+.zin-combat-bar .zin-bar-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-bar-side-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zin-combat-bar .zin-bar-side-buttons button {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--zb-line);
+  border-radius: 6px;
+  background: var(--zb-navy);
+  color: var(--zb-gold);
+  line-height: 1;
+}
+
+.zin-combat-bar .zin-bar-side-buttons button:hover {
+  border-color: var(--zb-gold);
+}
+
+.zin-combat-bar .zin-bar-end {
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--zb-line);
+  background: radial-gradient(circle, var(--zb-panel), var(--zb-navy));
+  color: var(--zb-muted);
+  font-size: 24px;
+}
+
+.zin-combat-bar .zin-bar-end.zin-my-turn {
+  border-color: var(--zb-gold);
+  color: var(--zb-gold);
+  box-shadow: 0 0 12px rgba(217, 178, 76, 0.45);
+  animation: zin-turn-pulse 2s ease-in-out infinite;
+}
+
+.zin-combat-bar .zin-bar-end:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@keyframes zin-turn-pulse {
+  50% { box-shadow: 0 0 20px rgba(217, 178, 76, 0.75); }
+}
+
+/* Abas de filtro */
+
+.zin-combat-bar .zin-bar-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 10px 6px;
+}
+
+.zin-combat-bar .zin-bar-tabs button {
+  height: 20px;
+  padding: 0 12px;
+  font-size: 11px;
+  line-height: 18px;
+  border: 1px solid var(--zb-line);
+  border-radius: 10px;
+  background: var(--zb-navy);
+  color: var(--zb-muted);
+}
+
+.zin-combat-bar .zin-bar-tabs button.active {
+  border-color: var(--zb-gold);
+  color: var(--zb-gold);
+  background: rgba(217, 178, 76, 0.12);
+}
+
+/* ---------- Janelinhas ---------- */
+
+.zin-combat-bar .zin-bar-pop {
+  position: absolute;
+  bottom: calc(100% + 22px);
+  z-index: 5;
+  min-width: 220px;
+  padding: 10px;
+  background: var(--zb-navy);
+  border: 1px solid var(--zb-gold);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.zin-combat-bar .zin-pop-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--zb-gold);
+}
+
+.zin-combat-bar .zin-bar-pop input[type="number"] {
+  width: 100%;
+  height: 32px;
+  font-size: 18px;
+  text-align: center;
+  color: var(--zb-light);
+  background: var(--zb-deep);
+  border: 1px solid var(--zb-line);
+}
+
+.zin-combat-bar .zin-pop-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.zin-combat-bar .zin-pop-row.zin-pop-col {
+  flex-direction: column;
+}
+
+.zin-combat-bar .zin-bar-pop button {
+  flex: 1;
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 12px;
+  border: 1px solid var(--zb-line);
+  border-radius: 5px;
+  background: var(--zb-deep);
+  white-space: nowrap;
+}
+
+.zin-combat-bar .zin-bar-pop button:hover {
+  border-color: var(--zb-gold);
+}
+
+.zin-combat-bar .zin-pop-damage { color: #F29A8C; }
+.zin-combat-bar .zin-pop-heal { color: #8CE0A6; }
+
+.zin-combat-bar .zin-pop-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--zb-muted);
+}
+
+.zin-combat-bar .zin-bar-pop-checks {
+  width: 470px;
+}
+
+.zin-combat-bar .zin-pop-cols {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 12px;
+}
+
+.zin-combat-bar .zin-pop-ability {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+
+.zin-combat-bar .zin-pop-ability > span {
+  font-weight: 700;
+  color: var(--zb-muted);
+}
+
+.zin-combat-bar .zin-pop-ability.zin-pop-head small {
+  text-align: center;
+  font-size: 10px;
+  color: var(--zb-muted);
+}
+
+.zin-combat-bar .zin-bar-pop button.zin-prof {
+  border-color: rgba(217, 178, 76, 0.6);
+  color: var(--zb-gold);
+}
+
+.zin-combat-bar .zin-pop-extra {
+  flex-wrap: wrap;
+}
+
+.zin-combat-bar .zin-pop-skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.zin-combat-bar .zin-bar-pop button.zin-pop-skill {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+}
+
+.zin-combat-bar .zin-pop-skill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cartão de ação comum no chat */
+.zin-chat-card.zin-common-action header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.zin-chat-card.zin-common-action header img {
+  border: 1px solid rgba(217, 178, 76, 0.6);
+  border-radius: 4px;
+}

@@ -65,6 +65,17 @@
       "SheetScale": {
         "Name": "Tamanho da ficha (%)",
         "Hint": "Tamanho do conteúdo da ficha de personagem Zintharion. 100 = tamanho original; padrão 90. Só para você."
+      },
+      "CombatBar": {
+        "Name": "Barra de combate",
+        "Hint": "Faixa no rodapé com vida, ações, magias e recursos do turno, para jogar sem a ficha aberta.",
+        "Selected": "Com o meu token selecionado",
+        "Always": "Sempre com o meu personagem",
+        "Off": "Desligada"
+      },
+      "CombatBarHideHotbar": {
+        "Name": "Esconder a barra de macros",
+        "Hint": "Enquanto a barra de combate estiver aberta, a barra de macros do Foundry some."
       }
     },
     "Currency": {
@@ -256,6 +267,78 @@
     },
     "Items": {
       "Use": "Usar"
+    },
+    "Bar": {
+      "Title": "Barra de combate",
+      "OpenSheet": "Abrir ficha",
+      "AC": "Classe de Armadura",
+      "HitPoints": "Pontos de vida",
+      "HpHint": "Clique para aplicar dano, cura ou PV temporário",
+      "HpAmount": "Quantidade",
+      "Damage": "Dano",
+      "Heal": "Cura",
+      "Temp": "Temp.",
+      "HpKeys": "Enter aplica dano; Shift+Enter aplica cura.",
+      "Economy": {
+        "action": "Ação",
+        "bonus": "Ação bônus",
+        "reaction": "Reação"
+      },
+      "EconomyUsed": "Já usada neste turno (clique para devolver)",
+      "EconomyFree": "Disponível (clique para marcar como usada)",
+      "EconomyOutside": "Fora de combate: os recursos do turno não são contados.",
+      "Pact": "Pacto {level}º",
+      "SlotsTip": "Espaços de {label}: {value} de {max}",
+      "ConcentrationTip": "Magias mantidas. Teste de Concentração: CD mínima {dc} (ou metade do dano, se maior, mais o acréscimo).",
+      "Dc": "CD",
+      "Exhaustion": "Exaustão",
+      "Checks": "Testes e salvaguardas",
+      "Rest": "Descanso",
+      "EndTurn": "Encerrar turno",
+      "NotYourTurn": "Não é a sua vez",
+      "NoCombat": "Sem combate em andamento",
+      "Filter": "Filtrar ações",
+      "Empty": "Nenhuma ação para mostrar.",
+      "Tab": {
+        "all": "Tudo",
+        "common": "Comum",
+        "spells": "Magias",
+        "items": "Itens",
+        "passives": "Passivas"
+      },
+      "Section": {
+        "common": "Ações",
+        "attacks": "Ataques",
+        "spells": "Magias",
+        "features": "Características",
+        "items": "Itens",
+        "passives": "Passivas"
+      },
+      "Common": {
+        "dash": "Investida",
+        "disengage": "Desengajar",
+        "dodge": "Esquivar",
+        "help": "Ajudar",
+        "hide": "Esconder",
+        "ready": "Preparar"
+      },
+      "CommonHint": {
+        "dash": "Ganha deslocamento extra igual ao seu deslocamento neste turno.",
+        "disengage": "Seu movimento não provoca ataques de oportunidade até o fim do turno.",
+        "dodge": "Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno.",
+        "help": "Dá vantagem no próximo teste ou ataque de um aliado.",
+        "hide": "Faz um teste de Furtividade para se esconder.",
+        "ready": "Prepara uma ação para reagir a um gatilho, usando a sua Reação."
+      },
+      "Abilities": "Atributos",
+      "Check": "Teste",
+      "Save": "Salvaguarda",
+      "Skills": "Perícias",
+      "Initiative": "Iniciativa",
+      "Concentration": "Concentração",
+      "DeathSave": "Salvaguarda contra morte",
+      "ShortRest": "Descanso curto",
+      "LongRest": "Descanso longo"
     }
   },
   "DND5E.SpellLevel10": "10º Círculo",

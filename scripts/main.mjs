@@ -15,6 +15,7 @@ import { buildEnvelope, pullActor, pushActor, importSiteCharacter } from "./sync
 import { SiteSyncApp } from "./sync/sync-app.mjs";
 import { addSiteSyncButtons, addPendingBuildBanner } from "./sync/sheet-sync.mjs";
 import { registerLevelUpHooks } from "./sync/levelup.mjs";
+import { registerCombatBar } from "./hud/combat-bar.mjs";
 import { buildSummary } from "./sync/summary.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
@@ -128,6 +129,8 @@ Hooks.once("ready", () => {
   try { patchPlutoniumCurrency(); } catch (err) { console.warn(`${MODULE_ID} | Plutonium`, err); }
   // Subir de nível: confere o XP e oferece enviar ao site.
   try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
+  // Barra de combate no rodapé (com o token selecionado).
+  try { registerCombatBar(); } catch (err) { console.warn(`${MODULE_ID} | Barra de combate`, err); }
 });
 
 // Botão "Site Zintharion" na aba de Atores.

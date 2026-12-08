@@ -185,6 +185,31 @@ export function registerSettings() {
     default: ""
   });
 
+  game.settings.register(MODULE_ID, "combatBar", {
+    name: `${S}.CombatBar.Name`,
+    hint: `${S}.CombatBar.Hint`,
+    scope: "client",
+    config: true,
+    type: String,
+    choices: {
+      selected: `${S}.CombatBar.Selected`,
+      always: `${S}.CombatBar.Always`,
+      off: `${S}.CombatBar.Off`
+    },
+    default: "selected",
+    onChange: () => import("./hud/combat-bar.mjs").then(m => m.refreshCombatBar())
+  });
+
+  game.settings.register(MODULE_ID, "combatBarHideHotbar", {
+    name: `${S}.CombatBarHideHotbar.Name`,
+    hint: `${S}.CombatBarHideHotbar.Hint`,
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => import("./hud/combat-bar.mjs").then(m => m.refreshCombatBar())
+  });
+
   game.settings.register(MODULE_ID, "anomalyVisibility", {
     name: `${S}.AnomalyVisibility.Name`,
     hint: `${S}.AnomalyVisibility.Hint`,

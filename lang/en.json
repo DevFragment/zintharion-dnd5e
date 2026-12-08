@@ -65,6 +65,17 @@
       "SheetScale": {
         "Name": "Sheet size (%)",
         "Hint": "Size of the Zintharion character sheet content. 100 = original size; default 90. Only for you."
+      },
+      "CombatBar": {
+        "Name": "Combat bar",
+        "Hint": "Bottom bar with HP, actions, spells and turn resources, so you can play without the sheet open.",
+        "Selected": "With my token selected",
+        "Always": "Always with my character",
+        "Off": "Off"
+      },
+      "CombatBarHideHotbar": {
+        "Name": "Hide the macro bar",
+        "Hint": "While the combat bar is open, Foundry's macro bar is hidden."
       }
     },
     "Currency": {
@@ -256,6 +267,78 @@
     },
     "Items": {
       "Use": "Use"
+    },
+    "Bar": {
+      "Title": "Combat bar",
+      "OpenSheet": "Open sheet",
+      "AC": "Armor Class",
+      "HitPoints": "Hit points",
+      "HpHint": "Click to apply damage, healing or temporary HP",
+      "HpAmount": "Amount",
+      "Damage": "Damage",
+      "Heal": "Heal",
+      "Temp": "Temp",
+      "HpKeys": "Enter applies damage; Shift+Enter applies healing.",
+      "Economy": {
+        "action": "Action",
+        "bonus": "Bonus action",
+        "reaction": "Reaction"
+      },
+      "EconomyUsed": "Used this turn (click to restore)",
+      "EconomyFree": "Available (click to mark as used)",
+      "EconomyOutside": "Out of combat: turn resources aren't tracked.",
+      "Pact": "Pact {level}",
+      "SlotsTip": "{label} slots: {value} of {max}",
+      "ConcentrationTip": "Spells held. Concentration check: minimum DC {dc} (or half the damage, if higher, plus the increase).",
+      "Dc": "DC",
+      "Exhaustion": "Exhaustion",
+      "Checks": "Checks and saves",
+      "Rest": "Rest",
+      "EndTurn": "End turn",
+      "NotYourTurn": "It's not your turn",
+      "NoCombat": "No combat running",
+      "Filter": "Filter actions",
+      "Empty": "No actions to show.",
+      "Tab": {
+        "all": "All",
+        "common": "Common",
+        "spells": "Spells",
+        "items": "Items",
+        "passives": "Passives"
+      },
+      "Section": {
+        "common": "Actions",
+        "attacks": "Attacks",
+        "spells": "Spells",
+        "features": "Features",
+        "items": "Items",
+        "passives": "Passives"
+      },
+      "Common": {
+        "dash": "Dash",
+        "disengage": "Disengage",
+        "dodge": "Dodge",
+        "help": "Help",
+        "hide": "Hide",
+        "ready": "Ready"
+      },
+      "CommonHint": {
+        "dash": "Gain extra movement equal to your speed this turn.",
+        "disengage": "Your movement doesn't provoke opportunity attacks this turn.",
+        "dodge": "Attacks against you have disadvantage and you have advantage on Dexterity saves until your next turn.",
+        "help": "Give an ally advantage on their next check or attack.",
+        "hide": "Make a Stealth check to hide.",
+        "ready": "Prepare an action to trigger later, using your Reaction."
+      },
+      "Abilities": "Abilities",
+      "Check": "Check",
+      "Save": "Save",
+      "Skills": "Skills",
+      "Initiative": "Initiative",
+      "Concentration": "Concentration",
+      "DeathSave": "Death save",
+      "ShortRest": "Short rest",
+      "LongRest": "Long rest"
     }
   },
   "DND5E.SpellLevel10": "10th Level",
