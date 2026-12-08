@@ -1,59 +1,65 @@
 /* ==========================================================================
-   Barra de combate Zintharion (rodapé da tela)
+   Barra de combate Zintharion
+   Estojo de batalha: couro azul-petróleo, moldura de ouro velho, glifos chapados
+   do site, recursos do turno como pedras lapidadas e espaços de magia como
+   Diamantes Astrais (a moeda de Zintharion).
    ========================================================================== */
 
+/* Glifo do Zintharion: silhueta branca usada como máscara (pega a cor do texto). Global: vale no chat também. */
+.zin-glyph {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--zin-glyph) center / contain no-repeat;
+  mask: var(--zin-glyph) center / contain no-repeat;
+}
+
 .zin-combat-bar {
-  --zb-navy: #0A1A24;
-  --zb-deep: #0F2B33;
-  --zb-panel: #143842;
-  --zb-line: #2A5560;
-  --zb-teal: #3CC6B4;
-  --zb-gold: #D9B24C;
-  --zb-light: #EDE6D3;
-  --zb-muted: #A9C4C0;
+  --zb-ink: #071318;
+  --zb-slate: #0C1E24;
+  --zb-petrol: #164049;
+  --zb-line: #2B4B52;
+  --zb-gold: #C9A84C;
+  --zb-gold-hi: #F0CF7A;
+  --zb-gold-lo: #8B7434;
+  --zb-parch: #ECE6D6;
+  --zb-muted: #9DB3AF;
+  --zb-blood: #A8322B;
   --zb-slot: 44px;
+  --zb-title: var(--dnd5e-font-modesto, "Modesto Condensed"), serif;
 
   position: relative;
   pointer-events: all;
   /* Cabe no espaço do meio e deixa livre a caixa de mensagem do chat, à direita */
   align-self: flex-start;
   box-sizing: border-box;
-  width: min(1040px, calc(100% - 72px));
-  margin: 0 0 6px 6px;
-  color: var(--zb-light);
-  font-family: var(--font-body, "Signika"), sans-serif;
+  width: min(1040px, calc(100% - 80px));
+  margin: 0 0 10px 14px;
+  color: var(--zb-parch);
+  font-family: "Signika", sans-serif;
   font-size: 13px;
-  background: linear-gradient(180deg, rgba(20, 56, 66, 0.97), rgba(10, 26, 36, 0.98));
-  border: 1px solid rgba(217, 178, 76, 0.55);
-  border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background:
+    linear-gradient(180deg, rgba(22, 64, 73, 0.55), rgba(7, 19, 24, 0.35) 55%, rgba(7, 19, 24, 0.75)),
+    url("../assets/bar/panel.webp") 0 0 / 300px repeat,
+    var(--zb-slate);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+/* Moldura de ouro (recortada em nove partes: os cantos não esticam) */
+.zin-combat-bar::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 3;
+  pointer-events: none;
+  border: 38px solid transparent;
+  border-image: url("../assets/bar/frame.webp") 96 / 38px / 0 stretch;
 }
 
 body.zin-bar-hide-hotbar #hotbar {
   display: none;
-}
-
-/* ---------- Faixa de cima: recursos do turno ---------- */
-
-.zin-combat-bar .zin-bar-top {
-  position: absolute;
-  top: -24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 12px;
-  background: var(--zb-navy);
-  border: 1px solid rgba(217, 178, 76, 0.55);
-  border-radius: 14px;
-  white-space: nowrap;
-  z-index: 2;
-}
-
-.zin-combat-bar .zin-bar-economy {
-  display: flex;
-  gap: 6px;
 }
 
 .zin-combat-bar button {
@@ -62,236 +68,354 @@ body.zin-bar-hide-hotbar #hotbar {
   cursor: pointer;
 }
 
-.zin-combat-bar .zin-eco {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: none;
-  background: none;
-  display: grid;
-  place-items: center;
+.zin-combat-bar button:focus:not(:focus-visible) {
+  outline: none;
 }
 
-.zin-combat-bar .zin-eco span,
-.zin-combat-bar .zin-slot-eco {
-  display: block;
-  background: currentColor;
+.zin-combat-bar .zin-bar-tabs button:focus:not(:focus-visible),
+.zin-combat-bar .zin-gem:focus:not(:focus-visible) {
+  box-shadow: none;
 }
 
-/* Ação = círculo verde, Ação bônus = triângulo laranja, Reação = losango roxo */
-.zin-combat-bar .zin-eco-action { color: #4FC36E; }
-.zin-combat-bar .zin-eco-bonus { color: #F0973A; }
-.zin-combat-bar .zin-eco-reaction { color: #B27CF0; }
+.zin-combat-bar button:focus-visible {
+  outline: 2px solid var(--zb-gold-hi);
+  outline-offset: 2px;
+}
 
-.zin-combat-bar .zin-eco.zin-eco-action span { width: 15px; height: 15px; border-radius: 50%; }
-.zin-combat-bar .zin-eco.zin-eco-bonus span { width: 17px; height: 15px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.zin-combat-bar .zin-eco.zin-eco-reaction span { width: 15px; height: 15px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* ---------- Coroa: pedras do turno, Diamantes Astrais, Concentração ---------- */
 
-.zin-combat-bar .zin-eco.zin-used span { opacity: 0.22; }
-.zin-combat-bar .zin-eco.zin-idle span { opacity: 0.55; }
-
-.zin-combat-bar .zin-bar-slotrow {
+.zin-combat-bar .zin-bar-crown {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 18px 6px;
+  white-space: nowrap;
+  background:
+    linear-gradient(180deg, rgba(22, 64, 73, 0.6), rgba(7, 19, 24, 0.9)),
+    url("../assets/bar/panel.webp") 0 0 / 300px repeat;
+  border: 1px solid var(--zb-gold);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  box-shadow: inset 0 0 0 2px var(--zb-ink), inset 0 0 0 3px rgba(201, 168, 76, 0.35);
+}
+
+.zin-combat-bar .zin-bar-gems {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Pedra lapidada: engaste de ouro (o botão) e a pedra por dentro, com facetas chapadas */
+.zin-combat-bar .zin-gem {
+  --cut: circle(50% at 50% 50%);
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: none;
+  display: block;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, var(--zb-gold-hi), var(--zb-gold) 45%, var(--zb-gold-lo));
+  clip-path: var(--cut);
+}
+
+.zin-combat-bar .zin-gem-stone {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: var(--cut);
+  background: conic-gradient(from 35deg, var(--g2) 0 25%, var(--g1) 0 50%, var(--g3) 0 75%, var(--g4) 0);
+  transition: filter 0.2s ease;
+}
+
+.zin-combat-bar .zin-gem.zin-eco-bonus { --cut: polygon(50% 0, 100% 100%, 0 100%); width: 27px; }
+.zin-combat-bar .zin-gem.zin-eco-bonus { padding: 7px 5px 3px; }
+.zin-combat-bar .zin-gem.zin-eco-reaction { --cut: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* Esmeralda (Ação), âmbar (Ação bônus), ametista (Reação) */
+.zin-combat-bar .zin-eco-action { --g1: #1C9A66; --g2: #6FE7B2; --g3: #0E5A3B; --g4: #39C487; }
+.zin-combat-bar .zin-eco-bonus { --g1: #D4801F; --g2: #FFCF7A; --g3: #84440E; --g4: #F2A23F; }
+.zin-combat-bar .zin-eco-reaction { --g1: #7E47D1; --g2: #CDA9FF; --g3: #43207E; --g4: #A574F0; }
+
+.zin-combat-bar .zin-gem.zin-used .zin-gem-stone { filter: grayscale(0.9) brightness(0.35); }
+.zin-combat-bar .zin-gem.zin-idle .zin-gem-stone { filter: saturate(0.55) brightness(0.8); }
+
+.zin-combat-bar .zin-bar-slotrow,
+.zin-combat-bar .zin-bar-chips {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  padding-left: 10px;
-  border-left: 1px solid var(--zb-line);
+  padding-left: 12px;
+  border-left: 1px solid rgba(201, 168, 76, 0.3);
 }
 
 .zin-combat-bar .zin-bar-slots {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .zin-combat-bar .zin-bar-slots b {
-  font-size: 11px;
+  margin-right: 3px;
+  font-family: var(--zb-title);
+  font-size: 15px;
+  font-weight: normal;
   color: var(--zb-gold);
-  margin-right: 2px;
 }
 
-.zin-combat-bar .zin-bar-slots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  transform: rotate(45deg);
-  border: 1px solid var(--zb-teal);
+/* Diamante Astral: espaço de magia */
+.zin-combat-bar .zin-astral {
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(22% 0, 78% 0, 100% 34%, 50% 100%, 0 34%);
+  background: #2A2142;
+  box-shadow: inset 0 0 0 1px #5B4A8A;
 }
 
-.zin-combat-bar .zin-bar-slots i.zin-pip-on {
-  background: var(--zb-teal);
-}
-
-.zin-combat-bar .zin-bar-chips:empty { display: none; }
-
-.zin-combat-bar .zin-bar-chips {
-  display: flex;
-  gap: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--zb-line);
+.zin-combat-bar .zin-astral.zin-lit {
+  background: conic-gradient(from 200deg at 50% 38%, #E9DEFF 0 12%, #8F63F0 0 38%, #5A31B8 0 62%, #B79BFF 0 84%, #7FE0FF 0);
 }
 
 .zin-combat-bar .zin-bar-chip {
-  font-size: 11px;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: rgba(178, 124, 240, 0.18);
-  color: #D9C2FA;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #D7C4FA;
 }
 
-.zin-combat-bar .zin-bar-chip.zin-chip-exh {
-  background: rgba(224, 90, 70, 0.2);
-  color: #F4B3A6;
+.zin-combat-bar .zin-bar-chip .zin-glyph {
+  font-size: 15px;
+  color: #B79BFF;
+}
+
+.zin-combat-bar .zin-bar-chip small {
+  color: var(--zb-muted);
+  font-size: 11px;
+}
+
+.zin-combat-bar .zin-bar-chip.zin-chip-exh,
+.zin-combat-bar .zin-bar-chip.zin-chip-exh .zin-glyph {
+  color: #F0A59A;
 }
 
 /* ---------- Corpo ---------- */
 
 .zin-combat-bar .zin-bar-main {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 112px auto minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 118px auto minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: stretch;
-  padding: 12px 10px 4px;
+  padding: 16px 20px 2px;
 }
 
-/* Retrato */
+/* Retrato em medalhão, saltando acima da moldura */
 
 .zin-combat-bar .zin-bar-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  margin-top: -52px;
 }
 
-.zin-combat-bar .zin-bar-portrait {
+.zin-combat-bar .zin-bar-medallion {
   position: relative;
-  width: 78px;
-  height: 78px;
+  z-index: 4;
+  width: 96px;
+  height: 96px;
   padding: 0;
+  border: none;
   border-radius: 50%;
-  border: 2px solid var(--zb-gold);
-  background: var(--zb-navy);
-  overflow: visible;
+  background: var(--zb-ink);
 }
 
-.zin-combat-bar .zin-bar-portrait img {
-  width: 100%;
-  height: 100%;
+.zin-combat-bar .zin-bar-medallion img {
+  position: absolute;
+  inset: 11px;
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
   border: none;
   border-radius: 50%;
   object-fit: cover;
   object-position: top;
 }
 
+.zin-combat-bar .zin-bar-medallion::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: url("../assets/bar/medallion.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.zin-combat-bar .zin-bar-medallion:hover img {
+  filter: brightness(1.12);
+}
+
+/* CA: escudo dourado com o número por cima */
 .zin-combat-bar .zin-bar-ac {
   position: absolute;
-  right: -10px;
-  bottom: -4px;
-  width: 30px;
-  height: 32px;
+  z-index: 5;
+  top: 58px;
+  right: -2px;
+  width: 34px;
+  height: 36px;
   display: grid;
   place-items: center;
 }
 
-.zin-combat-bar .zin-bar-ac i {
+.zin-combat-bar .zin-bar-ac .zin-glyph {
   position: absolute;
   inset: 0;
-  font-size: 30px;
-  color: var(--zb-panel);
-  -webkit-text-stroke: 1.5px var(--zb-gold);
+  width: 100%;
+  height: 100%;
+  color: var(--zb-gold);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8));
 }
 
 .zin-combat-bar .zin-bar-ac b {
   position: relative;
-  font-size: 13px;
-  color: var(--zb-light);
+  margin-top: -2px;
+  font-family: var(--zb-title);
+  font-size: 17px;
+  font-weight: normal;
+  color: var(--zb-ink);
 }
 
 .zin-combat-bar .zin-bar-statuses {
   position: absolute;
-  left: -2px;
-  top: 0;
+  z-index: 5;
+  top: 4px;
+  left: -6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .zin-combat-bar .zin-bar-statuses img {
-  width: 18px;
-  height: 18px;
-  border: none;
-  background: rgba(10, 26, 36, 0.85);
-  border-radius: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 1px;
+  border: 1px solid var(--zb-gold-lo);
+  border-radius: 50%;
+  background: var(--zb-ink);
 }
 
+/* Nome numa faixa de ouro (fita com as pontas recortadas) */
+.zin-combat-bar .zin-bar-ribbon {
+  position: relative;
+  z-index: 5;
+  max-width: 124px;
+  margin-top: -14px;
+  padding: 2px 14px 1px;
+  background: linear-gradient(180deg, var(--zb-gold-hi), var(--zb-gold) 60%, var(--zb-gold-lo));
+  clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%);
+}
+
+.zin-combat-bar .zin-bar-ribbon span {
+  display: block;
+  font-family: var(--zb-title);
+  font-size: 16px;
+  line-height: 1.05;
+  color: var(--zb-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Vida: barra segmentada */
 .zin-combat-bar .zin-bar-hp {
   position: relative;
-  width: 104px;
-  height: 18px;
+  width: 112px;
+  height: 20px;
   padding: 0;
-  border: 1px solid var(--zb-line);
-  border-radius: 9px;
-  background: var(--zb-navy);
+  border: 1px solid var(--zb-gold-lo);
+  border-radius: 3px;
+  background: var(--zb-ink);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
   overflow: hidden;
+}
+
+.zin-combat-bar .zin-bar-hp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(7, 19, 24, 0.55) calc(10% - 1px) 10%);
+  pointer-events: none;
 }
 
 .zin-combat-bar .zin-bar-hp-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #1F8F5A, #3FCB7E);
+  background: linear-gradient(180deg, #5CD891, #1F8A55 60%, #166A41);
+  transition: width 0.35s ease;
 }
 
-.zin-combat-bar .zin-bar-hp.zin-hp-hurt .zin-bar-hp-fill { background: linear-gradient(90deg, #A8741C, #E0A93A); }
-.zin-combat-bar .zin-bar-hp.zin-hp-bad .zin-bar-hp-fill { background: linear-gradient(90deg, #8E1F1F, #D14444); }
+.zin-combat-bar .zin-bar-hp.zin-hp-hurt .zin-bar-hp-fill { background: linear-gradient(180deg, #F3C46A, #C1841F 60%, #8F5E12); }
+.zin-combat-bar .zin-bar-hp.zin-hp-bad .zin-bar-hp-fill { background: linear-gradient(180deg, #E0675D, var(--zb-blood) 60%, #6E1C17); }
 
 .zin-combat-bar .zin-bar-hp-text {
   position: relative;
-  font-size: 12px;
+  z-index: 1;
+  font-size: 13px;
   font-weight: 700;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+
+.zin-combat-bar .zin-bar-hp-text small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
 }
 
 .zin-combat-bar .zin-bar-hp-text em {
   font-style: normal;
-  color: #8FD3FF;
-}
-
-.zin-combat-bar .zin-bar-name {
-  max-width: 108px;
-  font-family: var(--dnd5e-font-modesto), serif;
-  font-size: 15px;
-  color: var(--zb-gold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1;
+  color: #9ED8FF;
 }
 
 .zin-combat-bar .zin-bar-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   color: var(--zb-muted);
 }
 
-/* Armas equipadas */
+.zin-combat-bar .zin-bar-speed .zin-glyph {
+  font-size: 13px;
+  color: var(--zb-gold-lo);
+}
+
+/* Armas equipadas: soquetes maiores, com anel duplo */
 
 .zin-combat-bar .zin-bar-weapons {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
-  padding-right: 10px;
-  border-right: 1px solid var(--zb-line);
+  gap: 7px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(201, 168, 76, 0.25);
 }
 
 .zin-combat-bar .zin-slot.zin-slot-weapon {
-  --zb-slot: 50px;
+  --zb-slot: 52px;
+  border-color: var(--zb-gold-lo);
+  box-shadow: inset 0 0 0 2px var(--zb-ink), inset 0 0 0 3px rgba(201, 168, 76, 0.4);
 }
 
 .zin-combat-bar .zin-slot-blank {
   display: grid;
   place-items: center;
-  color: var(--zb-line);
-  font-size: 18px;
+  color: rgba(201, 168, 76, 0.22);
+  font-size: 26px;
   cursor: default;
 }
 
@@ -299,12 +423,12 @@ body.zin-bar-hide-hotbar #hotbar {
 
 .zin-combat-bar .zin-bar-body {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 4px;
+  padding: 2px 2px 6px;
   scrollbar-width: thin;
-  scrollbar-color: var(--zb-line) transparent;
+  scrollbar-color: var(--zb-gold-lo) transparent;
 }
 
 .zin-combat-bar .zin-bar-section {
@@ -312,23 +436,31 @@ body.zin-bar-hide-hotbar #hotbar {
   width: max-content;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .zin-combat-bar .zin-bar-section + .zin-bar-section {
-  padding-left: 12px;
-  border-left: 1px solid var(--zb-line);
+  padding-left: 14px;
+  border-left: 1px solid rgba(201, 168, 76, 0.18);
 }
 
 .zin-combat-bar .zin-bar-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin: 0;
   border: none;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-family: var(--zb-title);
+  font-size: 15px;
+  font-weight: normal;
+  line-height: 1;
   white-space: nowrap;
-  color: var(--zb-muted);
+  color: var(--zb-gold);
+}
+
+.zin-combat-bar .zin-bar-section h4 .zin-glyph {
+  font-size: 14px;
+  color: var(--zb-gold-lo);
 }
 
 .zin-combat-bar .zin-bar-grid {
@@ -336,221 +468,287 @@ body.zin-bar-hide-hotbar #hotbar {
   grid-auto-flow: column;
   grid-template-rows: repeat(2, var(--zb-slot));
   grid-auto-columns: var(--zb-slot);
-  gap: 4px;
+  gap: 5px;
 }
 
+/* Soquete: o ícone fica encaixado, com a borda afundada */
 .zin-combat-bar .zin-slot {
   position: relative;
   width: var(--zb-slot);
   height: var(--zb-slot);
   padding: 0;
-  border: 1px solid var(--zb-line);
-  border-radius: 6px;
-  background: var(--zb-navy);
-  overflow: hidden;
-  transition: border-color 0.12s ease, transform 0.12s ease, filter 0.12s ease;
-}
-
-.zin-combat-bar button.zin-slot:hover {
-  border-color: var(--zb-gold);
-  transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--zb-gold), 0 4px 10px rgba(0, 0, 0, 0.5);
-  overflow: visible;
+  border: 1px solid #33555C;
+  border-radius: 4px;
+  background: var(--zb-ink);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.12s ease, transform 0.12s ease;
 }
 
 .zin-combat-bar .zin-slot img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
   border: none;
-  border-radius: 5px;
+  border-radius: 2px;
   object-fit: cover;
 }
 
+.zin-combat-bar button.zin-slot:hover {
+  z-index: 1;
+  border-color: var(--zb-gold-hi);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--zb-gold), 0 6px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Ações comuns: glifo dourado no soquete */
 .zin-combat-bar .zin-slot-common {
   display: grid;
   place-items: center;
-  font-size: 19px;
+  font-size: 30px;
   color: var(--zb-gold);
-  background: radial-gradient(circle at 50% 35%, var(--zb-panel), var(--zb-navy));
+  background: radial-gradient(circle at 50% 40%, #1B4A54, var(--zb-ink) 75%);
 }
 
+.zin-combat-bar .zin-slot-common:hover {
+  color: var(--zb-gold-hi);
+}
+
+/* Marca do tipo de ação: a mesma pedra da coroa, em miniatura */
 .zin-combat-bar .zin-slot .zin-slot-eco {
   position: absolute;
   top: 2px;
   right: 2px;
-  width: 8px;
-  height: 8px;
-  filter: drop-shadow(0 0 1px #000);
+  width: 9px;
+  height: 9px;
+  background: conic-gradient(from 35deg, var(--g2) 0 25%, var(--g1) 0 50%, var(--g3) 0 75%, var(--g4) 0);
+  clip-path: circle(50% at 50% 50%);
 }
 
-.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-action { border-radius: 50%; }
-.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-bonus { width: 9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-bonus { width: 10px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .zin-combat-bar .zin-slot .zin-slot-eco.zin-eco-reaction { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
 .zin-combat-bar .zin-slot-level {
   position: absolute;
-  top: 1px;
-  left: 2px;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--zb-gold);
-  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  top: 0;
+  left: 0;
+  min-width: 13px;
+  padding: 0 2px;
+  font-family: var(--zb-title);
+  font-size: 13px;
+  line-height: 14px;
+  color: var(--zb-ink);
+  background: var(--zb-gold);
+  border-radius: 3px 0 4px 0;
 }
 
 .zin-combat-bar .zin-slot-badge {
   position: absolute;
   right: 1px;
-  bottom: 0;
-  padding: 0 2px;
+  bottom: 1px;
+  padding: 0 3px;
   font-size: 10px;
   font-weight: 700;
-  color: var(--zb-light);
-  background: rgba(10, 26, 36, 0.8);
+  line-height: 13px;
+  color: var(--zb-parch);
+  background: rgba(7, 19, 24, 0.88);
   border-radius: 3px;
 }
 
-/* Gasto neste turno ou sem usos/espaços */
+/* Gasto neste turno, ou sem usos/espaços */
 .zin-combat-bar .zin-slot.zin-spent img,
-.zin-combat-bar .zin-slot.zin-spent i,
 .zin-combat-bar .zin-slot.zin-empty img {
-  filter: grayscale(1) brightness(0.45);
+  filter: grayscale(1) brightness(0.4);
+}
+
+.zin-combat-bar .zin-slot-common.zin-spent {
+  color: #3F5458;
+}
+
+.zin-combat-bar .zin-slot.zin-spent .zin-slot-eco,
+.zin-combat-bar .zin-slot.zin-empty .zin-slot-eco {
+  filter: grayscale(1) brightness(0.5);
 }
 
 .zin-combat-bar .zin-slot.zin-empty::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.25) 6px 8px);
+  inset: 2px;
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(0, 0, 0, 0.35) 5px 7px);
 }
 
 .zin-combat-bar .zin-bar-empty {
   margin: auto 0;
+  font-family: var(--zb-title);
+  font-size: 16px;
   color: var(--zb-muted);
-  font-style: italic;
 }
 
-/* Lado direito */
+/* Lado direito: ferramentas e o fim de turno */
 
 .zin-combat-bar .zin-bar-side {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-left: 10px;
-  border-left: 1px solid var(--zb-line);
+  gap: 10px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(201, 168, 76, 0.25);
 }
 
-.zin-combat-bar .zin-bar-side-buttons {
+.zin-combat-bar .zin-bar-tools {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
-.zin-combat-bar .zin-bar-side-buttons button {
-  width: 30px;
-  height: 28px;
+.zin-combat-bar .zin-bar-tool {
+  width: 32px;
+  height: 30px;
   padding: 0;
-  border: 1px solid var(--zb-line);
-  border-radius: 6px;
-  background: var(--zb-navy);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
   color: var(--zb-gold);
-  line-height: 1;
+  border: 1px solid #33555C;
+  border-radius: 4px;
+  background: var(--zb-ink);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
-.zin-combat-bar .zin-bar-side-buttons button:hover {
+.zin-combat-bar .zin-bar-tool:hover {
+  color: var(--zb-gold-hi);
   border-color: var(--zb-gold);
 }
 
 .zin-combat-bar .zin-bar-end {
-  width: 62px;
-  height: 62px;
+  position: relative;
+  width: 76px;
+  height: 76px;
   padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  color: var(--zb-gold-lo);
+  border: none;
   border-radius: 50%;
-  border: 2px solid var(--zb-line);
-  background: radial-gradient(circle, var(--zb-panel), var(--zb-navy));
-  color: var(--zb-muted);
-  font-size: 24px;
+  background: radial-gradient(circle, #1B4A54, var(--zb-ink) 70%);
+}
+
+.zin-combat-bar .zin-bar-end::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background: url("../assets/bar/medallion.webp") center / contain no-repeat;
+  pointer-events: none;
 }
 
 .zin-combat-bar .zin-bar-end.zin-my-turn {
-  border-color: var(--zb-gold);
-  color: var(--zb-gold);
-  box-shadow: 0 0 12px rgba(217, 178, 76, 0.45);
-  animation: zin-turn-pulse 2s ease-in-out infinite;
+  color: var(--zb-gold-hi);
+  animation: zin-turn-glow 2.4s ease-in-out infinite;
 }
 
 .zin-combat-bar .zin-bar-end:disabled {
-  opacity: 0.45;
   cursor: default;
+  filter: grayscale(0.7) brightness(0.7);
 }
 
-@keyframes zin-turn-pulse {
-  50% { box-shadow: 0 0 20px rgba(217, 178, 76, 0.75); }
+/* O único movimento sem clique: a sua vez chegou */
+@keyframes zin-turn-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(240, 207, 122, 0); }
+  50% { box-shadow: 0 0 22px rgba(240, 207, 122, 0.55); }
 }
 
-/* Abas de filtro */
+@media (prefers-reduced-motion: reduce) {
+  .zin-combat-bar .zin-bar-end.zin-my-turn { animation: none; box-shadow: 0 0 14px rgba(240, 207, 122, 0.5); }
+  .zin-combat-bar .zin-slot,
+  .zin-combat-bar .zin-bar-hp-fill { transition: none; }
+}
+
+/* Filtros: palavras gravadas, com losangos na ativa */
 
 .zin-combat-bar .zin-bar-tabs {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 0 10px 6px;
+  gap: 18px;
+  padding: 0 20px 12px;
 }
 
 .zin-combat-bar .zin-bar-tabs button {
-  height: 20px;
-  padding: 0 12px;
-  font-size: 11px;
+  position: relative;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  font-family: var(--zb-title);
+  font-size: 16px;
   line-height: 18px;
-  border: 1px solid var(--zb-line);
-  border-radius: 10px;
-  background: var(--zb-navy);
   color: var(--zb-muted);
 }
 
-.zin-combat-bar .zin-bar-tabs button.active {
-  border-color: var(--zb-gold);
-  color: var(--zb-gold);
-  background: rgba(217, 178, 76, 0.12);
+.zin-combat-bar .zin-bar-tabs button:hover {
+  color: var(--zb-parch);
 }
 
-/* ---------- Janelinhas ---------- */
+.zin-combat-bar .zin-bar-tabs button.active {
+  color: var(--zb-gold-hi);
+  outline: none;
+  box-shadow: none;
+}
+
+.zin-combat-bar .zin-bar-tabs button.active::before,
+.zin-combat-bar .zin-bar-tabs button.active::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  background: var(--zb-gold);
+  transform: rotate(45deg);
+}
+
+.zin-combat-bar .zin-bar-tabs button.active::before { left: -9px; }
+.zin-combat-bar .zin-bar-tabs button.active::after { right: -9px; }
+
+/* ---------- Janelinhas (vida, testes, descanso) ---------- */
 
 .zin-combat-bar .zin-bar-pop {
   position: absolute;
-  bottom: calc(100% + 22px);
-  z-index: 5;
-  min-width: 220px;
-  padding: 10px;
-  background: var(--zb-navy);
+  bottom: calc(100% + 40px);
+  z-index: 6;
+  min-width: 230px;
+  padding: 12px;
+  background:
+    linear-gradient(180deg, rgba(22, 64, 73, 0.6), rgba(7, 19, 24, 0.92)),
+    url("../assets/bar/panel.webp") 0 0 / 300px repeat;
   border: 1px solid var(--zb-gold);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--zb-ink), inset 0 0 0 3px rgba(201, 168, 76, 0.35), 0 10px 28px rgba(0, 0, 0, 0.7);
 }
 
 .zin-combat-bar .zin-pop-title {
   display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-family: var(--zb-title);
+  font-size: 17px;
   color: var(--zb-gold);
 }
 
 .zin-combat-bar .zin-bar-pop input[type="number"] {
   width: 100%;
-  height: 32px;
-  font-size: 18px;
+  height: 36px;
+  font-family: var(--zb-title);
+  font-size: 22px;
   text-align: center;
-  color: var(--zb-light);
-  background: var(--zb-deep);
-  border: 1px solid var(--zb-line);
+  color: var(--zb-parch);
+  background: var(--zb-ink);
+  border: 1px solid var(--zb-gold-lo);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .zin-combat-bar .zin-pop-row {
   display: flex;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 5px;
+  margin-top: 8px;
 }
 
 .zin-combat-bar .zin-pop-row.zin-pop-col {
@@ -559,36 +757,47 @@ body.zin-bar-hide-hotbar #hotbar {
 
 .zin-combat-bar .zin-bar-pop button {
   flex: 1;
-  min-height: 26px;
-  padding: 2px 6px;
+  min-height: 28px;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 12px;
-  border: 1px solid var(--zb-line);
-  border-radius: 5px;
-  background: var(--zb-deep);
+  border: 1px solid #33555C;
+  border-radius: 4px;
+  background: var(--zb-ink);
   white-space: nowrap;
+}
+
+.zin-combat-bar .zin-bar-pop button .zin-glyph {
+  font-size: 15px;
+  color: var(--zb-gold);
 }
 
 .zin-combat-bar .zin-bar-pop button:hover {
   border-color: var(--zb-gold);
 }
 
-.zin-combat-bar .zin-pop-damage { color: #F29A8C; }
-.zin-combat-bar .zin-pop-heal { color: #8CE0A6; }
+.zin-combat-bar .zin-pop-damage,
+.zin-combat-bar .zin-pop-damage .zin-glyph { color: #F2A094; }
+.zin-combat-bar .zin-pop-heal,
+.zin-combat-bar .zin-pop-heal .zin-glyph { color: #8DE2AA; }
 
 .zin-combat-bar .zin-pop-hint {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 11px;
   color: var(--zb-muted);
 }
 
 .zin-combat-bar .zin-bar-pop-checks {
-  width: 470px;
+  width: 480px;
 }
 
 .zin-combat-bar .zin-pop-cols {
   display: grid;
   grid-template-columns: 170px 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 .zin-combat-bar .zin-pop-ability {
@@ -600,7 +809,8 @@ body.zin-bar-hide-hotbar #hotbar {
 }
 
 .zin-combat-bar .zin-pop-ability > span {
-  font-weight: 700;
+  font-family: var(--zb-title);
+  font-size: 15px;
   color: var(--zb-muted);
 }
 
@@ -611,8 +821,8 @@ body.zin-bar-hide-hotbar #hotbar {
 }
 
 .zin-combat-bar .zin-bar-pop button.zin-prof {
-  border-color: rgba(217, 178, 76, 0.6);
-  color: var(--zb-gold);
+  border-color: var(--zb-gold-lo);
+  color: var(--zb-gold-hi);
 }
 
 .zin-combat-bar .zin-pop-extra {
@@ -626,7 +836,6 @@ body.zin-bar-hide-hotbar #hotbar {
 }
 
 .zin-combat-bar .zin-bar-pop button.zin-pop-skill {
-  display: flex;
   justify-content: space-between;
   gap: 6px;
   text-align: left;
@@ -642,10 +851,9 @@ body.zin-bar-hide-hotbar #hotbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
 }
 
-.zin-chat-card.zin-common-action header img {
-  border: 1px solid rgba(217, 178, 76, 0.6);
-  border-radius: 4px;
+.zin-chat-card.zin-common-action header .zin-glyph {
+  font-size: 22px;
+  color: #C9A84C;
 }

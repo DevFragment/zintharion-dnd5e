@@ -22,9 +22,6 @@ const TABS = ["all", "common", "spells", "items", "passives"];
 const t = (key, data) => (data ? game.i18n.format(`ZINTHARION.Bar.${key}`, data) : game.i18n.localize(`ZINTHARION.Bar.${key}`));
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 
-/** Ícones das ações comuns (pintados com o Codex, em assets/actions). */
-const actionIcon = id => `modules/${MODULE_ID}/assets/actions/${id}.webp`;
-
 /** Ações que todo personagem tem (2024: todas gastam a Ação). */
 const COMMON_ACTIONS = [
   { id: "dash", icon: "fa-person-running" },
@@ -222,14 +219,22 @@ function buildSections(actor, economy) {
 
 const ECONOMY_ICON = { action: "zin-eco-action", bonus: "zin-eco-bonus", reaction: "zin-eco-reaction" };
 
+/** Glifo do Zintharion (silhueta branca usada como máscara, pega a cor do texto). Caminho absoluto: vai numa variável CSS. */
+const glyph = (name, cls = "") =>
+  `<span class="zin-glyph ${cls}" style="--zin-glyph:url('${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/glyphs/${name}.png`)}')" aria-hidden="true"></span>`;
+
+const SECTION_GLYPH = {
+  common: "dash", attacks: "weapons", spells: "spells", features: "features", items: "consumables", passives: "saves"
+};
+
 function tooltipAttrs(entry) {
   const html = dnd5e.utils.loadingTooltip?.({ uuid: entry.uuid })
     ?? `<section class="loading" data-uuid="${entry.uuid}"><i class="fas fa-spinner fa-spin-pulse" inert></i></section>`;
   return `data-tooltip-html="${esc(html)}" data-tooltip-class="dnd5e2 dnd5e-tooltip item-tooltip document-tooltip" data-tooltip-direction="UP"`;
 }
 
-function slotHtml(entry) {
-  const classes = ["zin-slot", entry.empty ? "zin-empty" : "", entry.spent ? "zin-spent" : ""].filter(Boolean).join(" ");
+function slotHtml(entry, extra = "") {
+  const classes = ["zin-slot", extra, entry.empty ? "zin-empty" : "", entry.spent ? "zin-spent" : ""].filter(Boolean).join(" ");
   const shape = ECONOMY_ICON[entry.activation] ? `<span class="zin-slot-eco ${ECONOMY_ICON[entry.activation]}"></span>` : "";
   const level = entry.level ? `<span class="zin-slot-level">${entry.level}</span>` : "";
   const badge = entry.badge ? `<span class="zin-slot-badge">${esc(entry.badge)}</span>` : "";
@@ -242,14 +247,14 @@ function commonHtml(entry) {
   const classes = ["zin-slot", "zin-slot-common", entry.spent ? "zin-spent" : ""].filter(Boolean).join(" ");
   return `<button type="button" class="${classes}" data-action="common" data-common="${entry.id}"
     aria-label="${esc(entry.name)}" data-tooltip="${esc(`<strong>${entry.name}</strong><br>${t(`CommonHint.${entry.id}`)}`)}" data-tooltip-direction="UP">
-    <img src="${actionIcon(entry.id)}" alt="" draggable="false"><span class="zin-slot-eco zin-eco-action"></span></button>`;
+    ${glyph(entry.id)}<span class="zin-slot-eco zin-eco-action"></span></button>`;
 }
 
-function sectionHtml(id, label, entries, render, tab) {
+function sectionHtml(id, label, entries, render) {
   if ( !entries.length ) return "";
-  return `<section class="zin-bar-section" data-section="${id}" data-tab-group="${tab}">
-    <h4>${esc(label)}</h4>
-    <div class="zin-bar-grid">${entries.map(render).join("")}</div>
+  return `<section class="zin-bar-section" data-section="${id}">
+    <h4>${glyph(SECTION_GLYPH[id] ?? "features")}<span>${esc(label)}</span></h4>
+    <div class="zin-bar-grid">${entries.map(e => render(e)).join("")}</div>
   </section>`;
 }
 
@@ -265,42 +270,42 @@ function portraitHtml(actor, token) {
   const statuses = [...(actor.statuses ?? [])]
     .map(id => CONFIG.statusEffects.find(s => s.id === id))
     .filter(s => s && s.id !== "concentrating")
-    .slice(0, 6)
+    .slice(0, 5)
     .map(s => `<img src="${esc(s.img)}" alt="" data-tooltip="${esc(game.i18n.localize(s.name))}">`).join("");
   const walk = actor.system.attributes?.movement?.walk;
   const units = actor.system.attributes?.movement?.units;
   const speed = walk ? (dnd5e.utils.formatLength?.(walk, units) ?? `${walk} ${units ?? ""}`) : "";
 
   return `<div class="zin-bar-hero">
-    <button type="button" class="zin-bar-portrait" data-action="sheet" data-tooltip="${esc(t("OpenSheet"))}" aria-label="${esc(t("OpenSheet"))}">
+    <button type="button" class="zin-bar-medallion" data-action="sheet" data-tooltip="${esc(t("OpenSheet"))}" aria-label="${esc(t("OpenSheet"))}">
       <img src="${esc(img)}" alt="">
-      <span class="zin-bar-ac" data-tooltip="${esc(t("AC"))}"><i class="fa-solid fa-shield" inert></i><b>${ac}</b></span>
     </button>
-    <div class="zin-bar-statuses">${statuses}</div>
+    <span class="zin-bar-ac" data-tooltip="${esc(t("AC"))}">${glyph("shield")}<b>${ac}</b></span>
+    ${statuses ? `<div class="zin-bar-statuses">${statuses}</div>` : ""}
+    <div class="zin-bar-ribbon" title="${esc(actor.name)}"><span>${esc(actor.name)}</span></div>
     <button type="button" class="zin-bar-hp zin-hp-${tone}" data-action="hp" aria-label="${esc(t("HitPoints"))}" data-tooltip="${esc(t("HpHint"))}">
       <span class="zin-bar-hp-fill" style="width:${pct}%"></span>
-      <span class="zin-bar-hp-text">${value} / ${max}${temp ? ` <em>+${temp}</em>` : ""}</span>
+      <span class="zin-bar-hp-text">${value}<small>/${max}</small>${temp ? ` <em>+${temp}</em>` : ""}</span>
     </button>
-    <div class="zin-bar-name" title="${esc(actor.name)}">${esc(actor.name)}</div>
-    ${speed ? `<div class="zin-bar-speed"><i class="fa-solid fa-shoe-prints" inert></i> ${esc(speed)}</div>` : ""}
+    ${speed ? `<div class="zin-bar-speed">${glyph("dash")}${esc(speed)}</div>` : ""}
   </div>`;
 }
 
 function topHtml(actor, economy, slots) {
-  const eco = ECONOMY_TYPES.map(type => {
+  const gems = ECONOMY_TYPES.map(type => {
     const used = economy[type];
     const label = t(`Economy.${type}`);
-    return `<button type="button" class="zin-eco ${ECONOMY_ICON[type]}${used ? " zin-used" : ""}${economy.inCombat ? "" : " zin-idle"}"
+    return `<button type="button" class="zin-gem ${ECONOMY_ICON[type]}${used ? " zin-used" : ""}${economy.inCombat ? "" : " zin-idle"}"
       data-action="economy" data-type="${type}" aria-pressed="${used}"
-      data-tooltip="${esc(`${label}${economy.inCombat ? `<br>${used ? t("EconomyUsed") : t("EconomyFree")}` : `<br>${t("EconomyOutside")}`}`)}"
-      aria-label="${esc(label)}"><span></span></button>`;
+      data-tooltip="${esc(`${label}<br>${economy.inCombat ? (used ? t("EconomyUsed") : t("EconomyFree")) : t("EconomyOutside")}`)}"
+      aria-label="${esc(label)}"><span class="zin-gem-stone"></span></button>`;
   }).join("");
 
   const slotGroups = slots.map(s => {
-    const pips = Array.from({ length: s.max }, (_, i) => `<i class="${i < s.value ? "zin-pip-on" : ""}"></i>`).join("");
+    const stones = Array.from({ length: s.max }, (_, i) => `<i class="zin-astral${i < s.value ? " zin-lit" : ""}"></i>`).join("");
     const label = s.pact ? t("Pact", { level: s.level }) : `${s.level}º`;
     return `<span class="zin-bar-slots" data-tooltip="${esc(t("SlotsTip", { label, value: s.value, max: s.max }))}">
-      <b>${esc(label)}</b>${pips}</span>`;
+      <b>${esc(label)}</b>${stones}</span>`;
   }).join("");
 
   const chips = [];
@@ -309,18 +314,17 @@ function topHtml(actor, economy, slots) {
     const limit = actor.system.attributes?.concentration?.limit ?? 1;
     const dc = 10 + (isExpandedConcentration() ? getDcModifier(concentration) : 0);
     chips.push(`<span class="zin-bar-chip zin-chip-conc" data-tooltip="${esc(t("ConcentrationTip", { dc }))}">
-      <i class="fa-solid fa-brain" inert></i> ${concentration}/${limit} · ${t("Dc")} ${dc}+</span>`);
+      ${glyph("spells")}${concentration}/${limit} <small>${t("Dc")} ${dc}+</small></span>`);
   }
   const exhaustion = Number(actor.system.attributes?.exhaustion) || 0;
   if ( exhaustion ) {
-    chips.push(`<span class="zin-bar-chip zin-chip-exh" data-tooltip="${esc(t("Exhaustion"))}">
-      <i class="fa-solid fa-face-tired" inert></i> ${exhaustion}</span>`);
+    chips.push(`<span class="zin-bar-chip zin-chip-exh" data-tooltip="${esc(t("Exhaustion"))}">${glyph("exhaustion")}${exhaustion}</span>`);
   }
 
-  return `<div class="zin-bar-top">
-    <div class="zin-bar-economy">${eco}</div>
+  return `<div class="zin-bar-crown">
+    <div class="zin-bar-gems">${gems}</div>
     ${slotGroups ? `<div class="zin-bar-slotrow">${slotGroups}</div>` : ""}
-    <div class="zin-bar-chips">${chips.join("")}</div>
+    ${chips.length ? `<div class="zin-bar-chips">${chips.join("")}</div>` : ""}
   </div>`;
 }
 
@@ -328,23 +332,25 @@ function weaponsHtml(weapons) {
   const shown = weapons.slice(0, 2);
   while ( shown.length < 2 ) shown.push(null);
   return `<div class="zin-bar-weapons">${shown.map(w => w
-    ? slotHtml(w).replace('class="zin-slot', 'class="zin-slot zin-slot-weapon')
-    : `<span class="zin-slot zin-slot-weapon zin-slot-blank" aria-hidden="true"><i class="fa-solid fa-hand-fist" inert></i></span>`
+    ? slotHtml(w, "zin-slot-weapon")
+    : `<span class="zin-slot zin-slot-weapon zin-slot-blank" aria-hidden="true">${glyph("weapons")}</span>`
   ).join("")}</div>`;
 }
 
 function sideHtml(actor) {
   const myTurn = isMyTurn(actor);
   const canEnd = myTurn || (game.user.isGM && game.combat?.started);
+  const button = (action, name, label) =>
+    `<button type="button" class="zin-bar-tool" data-action="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}">${glyph(name)}</button>`;
   return `<div class="zin-bar-side">
-    <div class="zin-bar-side-buttons">
-      <button type="button" data-action="checks" data-tooltip="${esc(t("Checks"))}" aria-label="${esc(t("Checks"))}"><i class="fa-solid fa-dice-d20" inert></i></button>
-      <button type="button" data-action="rest" data-tooltip="${esc(t("Rest"))}" aria-label="${esc(t("Rest"))}"><i class="fa-solid fa-campground" inert></i></button>
-      <button type="button" data-action="sheet" data-tooltip="${esc(t("OpenSheet"))}" aria-label="${esc(t("OpenSheet"))}"><i class="fa-solid fa-id-card" inert></i></button>
+    <div class="zin-bar-tools">
+      ${button("checks", "hit-dice", t("Checks"))}
+      ${button("rest", "rest", t("Rest"))}
+      ${button("sheet", "sheet", t("OpenSheet"))}
     </div>
     <button type="button" class="zin-bar-end${myTurn ? " zin-my-turn" : ""}" data-action="endTurn" ${canEnd ? "" : "disabled"}
       data-tooltip="${esc(game.combat?.started ? (myTurn ? t("EndTurn") : t("NotYourTurn")) : t("NoCombat"))}" aria-label="${esc(t("EndTurn"))}">
-      <i class="fa-solid fa-hourglass-half" inert></i>
+      ${glyph("hourglass")}
     </button>
   </div>`;
 }
@@ -374,12 +380,12 @@ function barHtml(actor, token) {
   const show = group => (tab === "all" && group !== "passives") || tab === group;
 
   const body = [
-    show("common") ? sectionHtml("common", t("Section.common"), sections.common, commonHtml, "common") : "",
-    show("common") ? sectionHtml("attacks", t("Section.attacks"), sections.attacks, slotHtml, "common") : "",
-    show("spells") ? sectionHtml("spells", t("Section.spells"), sections.spells, slotHtml, "spells") : "",
-    (tab === "all") ? sectionHtml("features", t("Section.features"), sections.features, slotHtml, "all") : "",
-    show("items") ? sectionHtml("items", t("Section.items"), sections.items, slotHtml, "items") : "",
-    show("passives") ? sectionHtml("passives", t("Section.passives"), sections.passives, slotHtml, "passives") : ""
+    show("common") ? sectionHtml("common", t("Section.common"), sections.common, commonHtml) : "",
+    show("common") ? sectionHtml("attacks", t("Section.attacks"), sections.attacks, e => slotHtml(e)) : "",
+    show("spells") ? sectionHtml("spells", t("Section.spells"), sections.spells, e => slotHtml(e)) : "",
+    (tab === "all") ? sectionHtml("features", t("Section.features"), sections.features, e => slotHtml(e)) : "",
+    show("items") ? sectionHtml("items", t("Section.items"), sections.items, e => slotHtml(e)) : "",
+    show("passives") ? sectionHtml("passives", t("Section.passives"), sections.passives, e => slotHtml(e)) : ""
   ].join("");
 
   return `${topHtml(actor, economy, sections.slots)}
@@ -499,7 +505,7 @@ async function useCommon(actor, id) {
   if ( def.skill ) return actor.rollSkill({ skill: def.skill });
   if ( def.status ) await actor.toggleStatusEffect(def.status, { active: true });
   const content = `<div class="zin-chat-card zin-common-action">
-    <header><img src="${actionIcon(id)}" alt="" width="28" height="28"> ${esc(t(`Common.${id}`))}</header>
+    <header>${glyph(id)} ${esc(t(`Common.${id}`))}</header>
     <p>${esc(t(`CommonHint.${id}`))}</p></div>`;
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content });
 }
@@ -558,9 +564,9 @@ function hpPopover() {
   return `<label class="zin-pop-title">${esc(t("HpAmount"))}</label>
     <input type="number" name="amount" min="0" step="1" inputmode="numeric" placeholder="0">
     <div class="zin-pop-row">
-      <button type="button" data-action="applyHp" data-mode="damage" class="zin-pop-damage"><i class="fa-solid fa-heart-crack" inert></i> ${esc(t("Damage"))}</button>
-      <button type="button" data-action="applyHp" data-mode="heal" class="zin-pop-heal"><i class="fa-solid fa-heart-pulse" inert></i> ${esc(t("Heal"))}</button>
-      <button type="button" data-action="applyHp" data-mode="temp"><i class="fa-solid fa-shield-heart" inert></i> ${esc(t("Temp"))}</button>
+      <button type="button" data-action="applyHp" data-mode="damage" class="zin-pop-damage">${glyph("weapons")} ${esc(t("Damage"))}</button>
+      <button type="button" data-action="applyHp" data-mode="heal" class="zin-pop-heal">${glyph("hp")} ${esc(t("Heal"))}</button>
+      <button type="button" data-action="applyHp" data-mode="temp">${glyph("shield")} ${esc(t("Temp"))}</button>
     </div>
     <p class="zin-pop-hint">${esc(t("HpKeys"))}</p>`;
 }
@@ -587,9 +593,9 @@ function checksPopover(actor) {
         <div class="zin-pop-ability zin-pop-head"><span></span><small>${esc(t("Check"))}</small><small>${esc(t("Save"))}</small></div>
         ${abilityRows}
         <div class="zin-pop-row zin-pop-extra">
-          <button type="button" data-action="roll" data-kind="initiative"><i class="fa-solid fa-bolt" inert></i> ${esc(t("Initiative"))}</button>
-          ${actor.concentration?.effects?.size ? `<button type="button" data-action="roll" data-kind="concentration"><i class="fa-solid fa-brain" inert></i> ${esc(t("Concentration"))}</button>` : ""}
-          ${(actor.type === "character" && hp <= 0) ? `<button type="button" data-action="roll" data-kind="death"><i class="fa-solid fa-skull" inert></i> ${esc(t("DeathSave"))}</button>` : ""}
+          <button type="button" data-action="roll" data-kind="initiative">${glyph("hit-dice")} ${esc(t("Initiative"))}</button>
+          ${actor.concentration?.effects?.size ? `<button type="button" data-action="roll" data-kind="concentration">${glyph("spells")} ${esc(t("Concentration"))}</button>` : ""}
+          ${(actor.type === "character" && hp <= 0) ? `<button type="button" data-action="roll" data-kind="death">${glyph("exhaustion")} ${esc(t("DeathSave"))}</button>` : ""}
         </div>
       </div>
       <div><div class="zin-pop-title">${esc(t("Skills"))}</div><div class="zin-pop-skills">${skills}</div></div>
@@ -599,8 +605,8 @@ function checksPopover(actor) {
 function restPopover() {
   return `<div class="zin-pop-title">${esc(t("Rest"))}</div>
     <div class="zin-pop-row zin-pop-col">
-      <button type="button" data-action="shortRest"><i class="fa-solid fa-mug-hot" inert></i> ${esc(t("ShortRest"))}</button>
-      <button type="button" data-action="longRest"><i class="fa-solid fa-bed" inert></i> ${esc(t("LongRest"))}</button>
+      <button type="button" data-action="shortRest">${glyph("rest")} ${esc(t("ShortRest"))}</button>
+      <button type="button" data-action="longRest">${glyph("rest")} ${esc(t("LongRest"))}</button>
     </div>`;
 }
 
