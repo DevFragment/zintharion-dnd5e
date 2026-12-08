@@ -9,9 +9,11 @@ Módulo para Foundry VTT (sistema **dnd5e**) com as regras e o visual do mundo d
 - Moeda **Diamante Astral** (1 DA = 10.000 PO)
 - Exaustão até 10
 - **Concentração Expandida** e **Explosão Arcana**
-- **Barra de combate** no rodapé (com o token selecionado): vida, CA, Ação/Ação bônus/Reação do turno, espaços de magia, ações comuns, ataques, magias, itens, testes, descanso e encerrar turno
-- Sincronização de fichas com o site Zintharion (Enviar/Receber)
+- **Barra de combate** no rodapé (com o token selecionado): vida, CA, Ação/Ação bônus/Reação do turno, espaços de magia, ações comuns, ataques, magias, itens, testes, descanso e encerrar turno. No turno do jogador, o token dele é selecionado sozinho
+- **Painel Grupo** (Mestre, botão na aba de Atores): vida, CA, percepções passivas, CD de magia, condições, concentração e exaustão de todos os personagens, e pedido de teste para o grupo no chat
+- Sincronização de fichas com o site Zintharion (Enviar/Receber), com cópia da ficha antes de cada Receber e botão Desfazer na janela do site
 - Compatibilidade com o Plutonium (botão de subir de nível, Importar e Diamante Astral na loja)
+- Usa o libWrapper, se estiver ativo, para as mudanças na Concentração (recomendado)
 
 ## Instalação
 
