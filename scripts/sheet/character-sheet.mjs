@@ -52,6 +52,9 @@ function onToggleSkills(event, target) {
   target?.setAttribute("aria-pressed", String(!closed));
 }
 
+/** Abas sem a coluna de perícias. */
+const NO_RAIL_TABS = new Set(["biography", "diary"]);
+
 function railClosed() {
   try { return localStorage.getItem(RAIL_KEY) === "closed"; } catch (err) { return false; }
 }
@@ -163,6 +166,17 @@ export function createZintharionCharacterSheet() {
     /** Abre na aba "Personagem", como na referência. */
     tabGroups = { primary: "details" };
 
+    /** @inheritDoc */
+    changeTab(tab, group, options) {
+      super.changeTab(tab, group, options);
+      if ( group === "primary" ) this.#markRailTab();
+    }
+
+    /** Biografia e Diário são de leitura e escrita: ali a coluna de perícias some e o texto ganha a largura. */
+    #markRailTab() {
+      this.element?.classList.toggle("zin-rail-off", NO_RAIL_TABS.has(this.tabGroups.primary));
+    }
+
     /* -------------------------------------------- */
 
     /** Tira as abas verticais do sistema: aqui elas ficam na horizontal. */
@@ -198,6 +212,7 @@ export function createZintharionCharacterSheet() {
       const editMode = this._mode === (this.constructor.MODES?.EDIT ?? 2);
       this.element.classList.toggle("zin-mode-edit", editMode);
       this.element.classList.toggle("zin-rail-closed", railClosed());
+      this.#markRailTab();
       this.element.querySelector(".zin-skills-toggle")?.setAttribute("aria-pressed", String(!railClosed()));
       try { addPlutoniumImportButton(this); } catch (err) { console.warn(`${MODULE_ID} | Plutonium Import`, err); }
       try {

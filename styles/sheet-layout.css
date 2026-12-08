@@ -27,6 +27,8 @@
   display: flex;
   flex-direction: column;
   background: var(--zin-navy);
+  /* As abas se ajustam à largura da ficha (ver "Abas horizontais") */
+  container: zin-sheet / inline-size;
 }
 
 .dnd5e2.sheet.actor.character.zintharion-layout:not(.minimized) .window-content::before {
@@ -679,6 +681,22 @@
   text-shadow: 0 0 8px rgba(217, 178, 76, 0.45);
 }
 
+/* Ficha estreita: as abas que não estão abertas mostram só o ícone (o nome fica no tooltip),
+   assim todas cabem numa linha em vez de quebrar em duas. */
+@container zin-sheet (max-width: 920px) {
+  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs > .item:not(.active) {
+    padding-inline: 9px;
+  }
+  .dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs > .item:not(.active) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .zintharion-layout nav.zin-tabs .zin-tabs-logo {
   position: absolute;
   top: 5px;
@@ -721,12 +739,17 @@
 }
 
 /* :not(.zin-x) só aumenta a prioridade: precisa vencer as larguras da coluna nos tamanhos menores */
-.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .limited) .sheet-body .main-content:not(.zin-x) {
+.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .zin-rail-off, .limited) .sheet-body .main-content:not(.zin-x) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .limited) .zin-skills {
+.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .zin-rail-off, .limited) .zin-skills {
   display: none;
+}
+
+/* Na Biografia e no Diário a coluna some sozinha: o botão de abrir/fechar não faz nada ali */
+.dnd5e2.sheet.actor.character.zintharion-layout.zin-rail-off nav.zin-tabs .zin-skills-toggle {
+  visibility: hidden;
 }
 
 /* ---------- Coluna de perícias (visível em todas as abas) ---------- */
