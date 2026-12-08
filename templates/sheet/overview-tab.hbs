@@ -12,8 +12,8 @@
         </div>
         {{/if}}
 
-        {{!-- Testes contra a morte --}}
-        {{#if death}}
+        {{!-- Testes contra a morte (só com a vida zerada, marcas feitas ou no modo de edição) --}}
+        {{#if (and death zinShowDeath)}}
         <div class="zin-panel">
             <h3 class="zin-panel-title"><i class="fas fa-skull" inert></i> {{ localize "DND5E.DeathSave" }}</h3>
             <div class="zin-death">
@@ -93,6 +93,12 @@
 
         {{!-- Favoritos (reaproveita o bloco do sistema; o cartão lateral fica escondido) --}}
         {{> "systems/dnd5e/templates/actors/character-sidebar.hbs" }}
+        {{#if zinCanFillFavorites}}
+        <button type="button" class="zin-fill-favorites" data-action="zinFillFavorites">
+            <i class="fas fa-star" inert></i> {{ localize "ZINTHARION.Sheet.FillFavorites" }}
+        </button>
+        <p class="zin-fill-hint">{{ localize "ZINTHARION.Sheet.FillFavoritesHint" }}</p>
+        {{/if}}
     </div>
 </section>
 

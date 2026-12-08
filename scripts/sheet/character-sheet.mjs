@@ -55,6 +55,34 @@ function onToggleSkills(event, target) {
 /** Abas sem a coluna de perícias. */
 const NO_RAIL_TABS = new Set(["biography", "diary"]);
 
+/**
+ * Favoritos vazios: preenche de uma vez com as armas equipadas e as habilidades com usos limitados
+ * (o que se usa toda hora em jogo). Depois a pessoa arruma como quiser, pelos favoritos do dnd5e.
+ * @this {ApplicationV2}
+ */
+async function onFillFavorites() {
+  const actor = this.actor;
+  if ( !actor?.isOwner || !("favorites" in actor.system) ) return;
+  const hasActivities = item => (item.system.activities?.size ?? 0) > 0;
+  const picks = actor.items.filter(item => {
+    if ( (item.type === "weapon") && item.system.equipped ) return true;
+    // Habilidades de classe, espécie e talentos com usos por descanso (Fúria, Canalizar Divindade...).
+    if ( item.type === "feat" ) return (Number(item.system.uses?.max) > 0) && hasActivities(item);
+    return false;
+  });
+  if ( !picks.length ) {
+    ui.notifications.info(game.i18n.localize("ZINTHARION.Sheet.FillFavoritesNone"));
+    return;
+  }
+  const current = actor.system.favorites ?? [];
+  let sort = current.reduce((max, f) => Math.max(max, f.sort ?? 0), 0);
+  const added = picks
+    .map(item => foundry.utils.buildRelativeUuid(item, actor))
+    .filter(id => !actor.system.hasFavorite(id))
+    .map(id => ({ type: "item", id, sort: (sort += CONST.SORT_INTEGER_DENSITY) }));
+  await actor.update({ "system.favorites": [...current.map(f => ({ ...f })), ...added] });
+}
+
 function railClosed() {
   try { return localStorage.getItem(RAIL_KEY) === "closed"; } catch (err) { return false; }
 }
@@ -77,7 +105,8 @@ export function createZintharionCharacterSheet() {
         zinDiaryAdd: onDiaryAdd,
         zinDiaryDelete: onDiaryDelete,
         zinDiaryToggle: onDiaryToggle,
-        zinDiaryCollapse: onDiaryCollapse
+        zinDiaryCollapse: onDiaryCollapse,
+        zinFillFavorites: onFillFavorites
       }
     };
 
@@ -310,6 +339,13 @@ export function createZintharionCharacterSheet() {
         }
       }
       context.zinSlots = slots;
+
+      // Morte: só quando importa (vida zerada, marcas feitas) ou no modo de edição, para configurar.
+      const hp = system.attributes?.hp ?? {};
+      const death = system.attributes?.death ?? {};
+      context.zinShowDeath = !!context.editable || (Number(hp.value) <= 0 && Number(hp.max) > 0)
+        || (Number(death.success) > 0) || (Number(death.failure) > 0);
+      context.zinCanFillFavorites = actor.isOwner && ("favorites" in system) && !(system.favorites?.length);
 
       const formatLength = dnd5e.utils?.formatLength;
       const units = system.attributes?.senses?.units;

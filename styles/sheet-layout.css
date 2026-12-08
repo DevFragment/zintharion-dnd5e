@@ -1034,6 +1034,36 @@
   background: rgba(10, 26, 36, 0.35);
 }
 
+/* Favoritos vazio: atalho para preencher */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-fill-favorites {
+  align-self: center;
+  width: auto;
+  margin-top: -4px;
+  height: auto;
+  padding: 4px 14px;
+  border: 1px solid var(--zin-gold);
+  border-radius: 999px;
+  color: var(--zin-gold-light);
+  background: rgba(217, 178, 76, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-fill-favorites:hover {
+  background: rgba(217, 178, 76, 0.18);
+  box-shadow: 0 0 10px rgba(217, 178, 76, 0.35);
+}
+
+.zintharion-layout .zin-fill-hint {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--zin-muted);
+}
+
 .zintharion-layout .zin-overview-right {
   display: flex;
   flex-direction: column;

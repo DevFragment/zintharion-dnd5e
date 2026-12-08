@@ -102,7 +102,10 @@
       "PassiveOf": "Passive {skill} (10 + modifier)",
       "PassiveValue": "Passive: {value}",
       "SkillsToggle": "Show or hide the skills column",
-      "SpellDC": "Spell DC"
+      "SpellDC": "Spell DC",
+      "FillFavorites": "Fill with attacks and resources",
+      "FillFavoritesHint": "Equipped weapons and features with limited uses. You can remove them or drag other items here afterwards.",
+      "FillFavoritesNone": "No equipped weapons or limited-use features to add."
     },
     "XP": {
       "Title": "Experience Table — Zintharion",

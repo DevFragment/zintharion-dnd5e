@@ -102,7 +102,10 @@
       "PassiveOf": "{skill} passiva (10 + modificador)",
       "PassiveValue": "Passiva: {value}",
       "SkillsToggle": "Mostrar ou ocultar a coluna de perícias",
-      "SpellDC": "CD de magia"
+      "SpellDC": "CD de magia",
+      "FillFavorites": "Preencher com ataques e recursos",
+      "FillFavoritesHint": "Armas equipadas e habilidades com usos limitados. Depois dá para tirar ou arrastar outros itens para cá.",
+      "FillFavoritesNone": "Nenhuma arma equipada nem habilidade com usos limitados para adicionar."
     },
     "XP": {
       "Title": "Tabela de Experiência — Zintharion",
