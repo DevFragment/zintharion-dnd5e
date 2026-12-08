@@ -11,6 +11,7 @@ import {
 } from "./fields.mjs";
 import { buildSummary } from "./summary.mjs";
 import { parseRef, plutoniumItemData, plutoniumRefOf } from "../compat/plutonium.mjs";
+import { snapshotActor } from "./backup.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const i18n = (key, data) => (data ? game.i18n.format(`ZINTHARION.Sync.${key}`, data) : game.i18n.localize(`ZINTHARION.Sync.${key}`));
@@ -175,8 +176,20 @@ async function itemDataFromSite(siteItem, actor) {
   return data;
 }
 
-/** Aplica o "Receber" no ator e confirma para o site. */
-export async function pullActor(actor, { silent=false, force=false }={}) {
+/**
+ * Aplica o "Receber" no ator e confirma para o site.
+ * Antes, fotografa o ator: se o Receber mudou alguma coisa, a cópia fica guardada para desfazer.
+ */
+export async function pullActor(actor, options={}) {
+  const keep = snapshotActor(actor);
+  try {
+    return await pullIntoActor(actor, options);
+  } finally {
+    if ( keep() && !options.silent ) ui.notifications.info(i18n("UndoAvailable"));
+  }
+}
+
+async function pullIntoActor(actor, { silent=false, force=false }={}) {
   const characterId = await ensureLink(actor);
   if ( !characterId ) return false;
   // Marca (só na memória) que a ficha está recebendo do site: classes que entram agora não são "subir de nível".

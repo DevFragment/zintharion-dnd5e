@@ -205,7 +205,13 @@
       "ImportPullFailed": "{name} foi criado, mas a ficha do site não chegou: {error}. Clique em Receber na ficha para tentar de novo.",
       "BuildImport": "Importar",
       "BuildImportHint": "Abre o Plutonium já nesta escolha do site",
-      "BuildImportNotFound": "{name} não foi encontrado no Plutonium (o livro ou a homebrew pode não estar carregado). Abrindo a busca."
+      "BuildImportNotFound": "{name} não foi encontrado no Plutonium (o livro ou a homebrew pode não estar carregado). Abrindo a busca.",
+      "Undo": "Desfazer último Receber",
+      "UndoTooltip": "Desfazer o último Receber: volta a ficha para como estava em {date}",
+      "UndoTitle": "Desfazer o último Receber",
+      "UndoHint": "A ficha de <strong>{name}</strong> volta a ser a cópia guardada em {date}, antes do último Receber. O site não muda: depois use Enviar, se quiser que ele fique igual ao Foundry.",
+      "UndoDone": "{name} voltou para a ficha de antes do último Receber.",
+      "UndoAvailable": "A ficha de antes ficou guardada. Para voltar, use Desfazer na janela Site Zintharion."
     },
     "Concentration": {
       "Breakdown": "<i class=\"fas fa-brain\" inert></i> CD base <b>{base}</b> + {count} magias mantidas (<b>+{modifier}</b>) = CD <b>{dc}</b>",

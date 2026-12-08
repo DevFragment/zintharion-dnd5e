@@ -35,6 +35,7 @@
                 {{else}}
                 {{#if canPull}}<button type="button" data-action="pull"><i class="fa-solid fa-cloud-arrow-down" inert></i> {{ localize "ZINTHARION.Sync.Pull" }}</button>{{/if}}
                 {{#if canPush}}<button type="button" data-action="push"><i class="fa-solid fa-cloud-arrow-up" inert></i> {{ localize "ZINTHARION.Sync.Push" }}</button>{{/if}}
+                {{#if backup}}<button type="button" data-action="undoPull" data-tooltip="{{ localize "ZINTHARION.Sync.UndoTooltip" date=backup.label }}" aria-label="{{ localize "ZINTHARION.Sync.Undo" }}"><i class="fa-solid fa-clock-rotate-left" inert></i></button>{{/if}}
                 {{#if canImport}}<button type="button" data-action="importCharacter"><i class="fa-solid fa-user-plus" inert></i> {{ localize "ZINTHARION.Sync.Import" }}</button>{{/if}}
                 {{#if actorId}}<button type="button" data-action="openSheet" data-tooltip="ZINTHARION.Sync.OpenSheet"><i class="fa-solid fa-id-card" inert></i></button>{{/if}}
                 <button type="button" data-action="openSite" data-tooltip="ZINTHARION.Sync.OpenSite"><i class="fa-solid fa-arrow-up-right-from-square" inert></i></button>

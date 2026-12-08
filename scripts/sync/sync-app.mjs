@@ -2,6 +2,7 @@ import { MODULE_ID } from "../constants.mjs";
 import { siteConfig, siteRequest, sitePage } from "./api.mjs";
 import { getXpTable } from "../progression.mjs";
 import { importSiteCharacter, listSiteCharacters, pullActor, pushActor } from "./sync.mjs";
+import { backupInfo, restoreBackup } from "./backup.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const i18n = (key, data) => (data ? game.i18n.format(`ZINTHARION.Sync.${key}`, data) : game.i18n.localize(`ZINTHARION.Sync.${key}`));
@@ -29,6 +30,7 @@ export class SiteSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
       pull: SiteSyncApp.#onPull,
       push: SiteSyncApp.#onPush,
       importCharacter: SiteSyncApp.#onImport,
+      undoPull: SiteSyncApp.#onUndoPull,
       openSheet: SiteSyncApp.#onOpenSheet,
       openSite: SiteSyncApp.#onOpenSite,
       sendXpTable: SiteSyncApp.#onSendXpTable,
@@ -96,6 +98,7 @@ export class SiteSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
         actorName: actor && (actor.name !== c.name) ? actor.name : null,
         canPull: owner,
         canPush: owner,
+        backup: owner ? backupInfo(actor) : null,
         canImport: !actor && game.user.can("ACTOR_CREATE") && ((c.status === "APPROVED") || game.user.isGM),
         attention: !!actor && (c.pullRequested || c.siteChanged || c.pushRequested),
         tags,
@@ -144,6 +147,12 @@ export class SiteSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const row = this.#row(target);
     const actor = row && actorForSiteCharacter(row);
     if ( actor ) this.#run(row.id, () => pushActor(actor));
+  }
+
+  static #onUndoPull(_event, target) {
+    const row = this.#row(target);
+    const actor = row && actorForSiteCharacter(row);
+    if ( actor ) this.#run(row.id, () => restoreBackup(actor));
   }
 
   static #onImport(_event, target) {

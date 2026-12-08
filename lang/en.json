@@ -205,7 +205,13 @@
       "ImportPullFailed": "{name} was created, but the website sheet did not arrive: {error}. Click Receive on the sheet to try again.",
       "BuildImport": "Import",
       "BuildImportHint": "Opens Plutonium on this website choice",
-      "BuildImportNotFound": "{name} was not found in Plutonium (the book or homebrew may not be loaded). Opening the search."
+      "BuildImportNotFound": "{name} was not found in Plutonium (the book or homebrew may not be loaded). Opening the search.",
+      "Undo": "Undo last Receive",
+      "UndoTooltip": "Undo the last Receive: puts the sheet back as it was on {date}",
+      "UndoTitle": "Undo the last Receive",
+      "UndoHint": "<strong>{name}</strong> goes back to the copy saved on {date}, before the last Receive. The site does not change: use Send afterwards if you want it to match Foundry.",
+      "UndoDone": "{name} is back to the sheet from before the last Receive.",
+      "UndoAvailable": "The previous sheet was saved. To go back, use Undo in the Zintharion Site window."
     },
     "Concentration": {
       "Breakdown": "<i class=\"fas fa-brain\" inert></i> Base DC <b>{base}</b> + {count} maintained spells (<b>+{modifier}</b>) = DC <b>{dc}</b>",
