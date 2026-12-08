@@ -681,6 +681,11 @@
   text-shadow: 0 0 8px rgba(217, 178, 76, 0.45);
 }
 
+/* Traços: só no modo de edição */
+.dnd5e2.sheet.actor.character.zintharion-layout:not(.zin-mode-edit) nav.zin-tabs > .item[data-tab="specialTraits"] {
+  display: none;
+}
+
 /* Ficha estreita: as abas que não estão abertas mostram só o ícone (o nome fica no tooltip),
    assim todas cabem numa linha em vez de quebrar em duas. */
 @container zin-sheet (max-width: 920px) {

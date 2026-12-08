@@ -240,6 +240,8 @@ export function createZintharionCharacterSheet() {
       await super._onRender(context, options);
       const editMode = this._mode === (this.constructor.MODES?.EDIT ?? 2);
       this.element.classList.toggle("zin-mode-edit", editMode);
+      // Traços (Constituição Robusta, bônus de iniciativa...) é ajuste raro: a aba só aparece no modo de edição.
+      if ( !editMode && (this.tabGroups.primary === "specialTraits") ) this.changeTab("details", "primary");
       this.element.classList.toggle("zin-rail-closed", railClosed());
       this.#markRailTab();
       this.element.querySelector(".zin-skills-toggle")?.setAttribute("aria-pressed", String(!railClosed()));
