@@ -32,6 +32,39 @@ const COMMON_ACTIONS = [
   { id: "ready", icon: "fa-hourglass-half" }
 ];
 
+/**
+ * Características que deixam fazer ações comuns como Ação bônus (Ação Ardilosa do Ladino,
+ * Fuga Ágil do Goblin, Passo do Vento e Defesa Paciente do Monge). Procura pelo identificador
+ * do dnd5e e pelo nome, em inglês e português.
+ */
+const BONUS_COMMON = [
+  { keys: ["cunning-action", "acao-ardilosa", "acao-astuta"], actions: ["dash", "disengage", "hide"] },
+  { keys: ["nimble-escape", "fuga-agil", "fuga-ligeira"], actions: ["disengage", "hide"] },
+  { keys: ["step-of-the-wind", "passo-do-vento", "passos-do-vento"], actions: ["dash", "disengage"] },
+  { keys: ["patient-defense", "defesa-paciente"], actions: ["dodge", "disengage"] }
+];
+
+/** Características que devolvem a Ação no turno (Surto de Ação do Guerreiro). */
+const EXTRA_ACTION_KEYS = ["action-surge", "surto-de-acao"];
+
+const slugify = text => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const itemKeys = item => [item?.system?.identifier, slugify(item?.name)].filter(Boolean);
+const itemIs = (item, keys) => itemKeys(item).some(k => keys.includes(k));
+
+/** Ações comuns que este personagem pode fazer como Ação bônus, e a característica que permite. */
+function bonusCommonOf(actor) {
+  const found = new Map();
+  for ( const item of actor.items ) {
+    if ( item.type !== "feat" ) continue;
+    for ( const rule of BONUS_COMMON ) {
+      if ( !itemIs(item, rule.keys) ) continue;
+      for ( const id of rule.actions ) if ( !found.has(id) ) found.set(id, item.name);
+    }
+  }
+  return found;
+}
+
 let element = null;
 let state = { actor: null, token: null };
 let popover = null;
@@ -77,7 +110,8 @@ function economyOf(actor) {
     action: valid && !!saved.action,
     bonus: valid && !!saved.bonus,
     reaction: valid && !!saved.reaction,
-    dash: valid && !!saved.dash,
+    // Quantas Investidas no turno (Ação + Ação bônus do Ladino = deslocamento triplo).
+    dash: valid ? (Number(saved.dash) || 0) : 0,
     inCombat: true
   };
 }
@@ -98,7 +132,7 @@ function movementOf(actor, token, economy) {
   if ( sceneUnits !== units ) {
     try { used = dnd5e.utils.convertLength(used, sceneUnits, units, { strict: false }); } catch (err) { /* unidades livres */ }
   }
-  return { used: Math.round(used * 10) / 10, max: walk * (economy.dash ? 2 : 1), units };
+  return { used: Math.round(used * 10) / 10, max: walk * (1 + (economy.dash || 0)), units };
 }
 
 async function setEconomy(actor, changes) {
@@ -113,8 +147,24 @@ async function setEconomy(actor, changes) {
 function onPostUseActivity(activity) {
   const actor = activity?.actor;
   const type = activity?.activation?.type;
-  if ( !actor?.isOwner || !ECONOMY_TYPES.includes(type) || !combatantOf(actor) ) return;
-  setEconomy(actor, { [type]: true }).catch(err => console.warn(`${MODULE_ID} | Barra de combate`, err));
+  if ( !actor?.isOwner || !combatantOf(actor) ) return;
+  const warn = err => console.warn(`${MODULE_ID} | Barra de combate`, err);
+  // Surto de Ação: ganha mais uma Ação no turno, então a Ação volta a ficar livre.
+  if ( itemIs(activity.item, EXTRA_ACTION_KEYS) ) return setEconomy(actor, { action: false }).catch(warn);
+  if ( !ECONOMY_TYPES.includes(type) ) return;
+  setEconomy(actor, { [type]: true }).catch(warn);
+}
+
+/**
+ * Ataque com a arma da outra mão (Combate com Duas Armas) gasta a Ação bônus, a não ser que a
+ * maestria Ágil (Nick) faça dele parte da ação de Ataque.
+ */
+function onRollAttack(rolls, { subject } = {}) {
+  const actor = subject?.actor;
+  const options = rolls?.[0]?.options ?? {};
+  if ( !actor?.isOwner || !combatantOf(actor) ) return;
+  if ( !String(options.attackMode ?? "").endsWith("offhand") || (options.mastery === "nick") ) return;
+  setEconomy(actor, { bonus: true }).catch(err => console.warn(`${MODULE_ID} | Barra de combate`, err));
 }
 
 /** No início do turno de alguém, devolve Ação, Ação bônus e Reação. Só um cliente grava. */
@@ -229,10 +279,17 @@ function buildSections(actor, economy) {
     && ((Number(i.system.quantity) || 0) > 0)).sort(byName);
   const passives = actor.items.filter(i => (i.type === "feat") && !usable(i)).sort(byName);
 
-  const common = COMMON_ACTIONS.map(a => ({
-    ...a, name: t(`Common.${a.id}`), activation: "action",
-    spent: economy.inCombat && economy.action
-  }));
+  // Com Ação Ardilosa e afins, a ação comum gasta a Ação bônus enquanto ela estiver livre.
+  const bonusCommon = bonusCommonOf(actor);
+  const common = COMMON_ACTIONS.map(a => {
+    const via = bonusCommon.get(a.id) ?? null;
+    const bonusFree = !(economy.inCombat && economy.bonus);
+    return {
+      ...a, name: t(`Common.${a.id}`), via,
+      activation: (via && bonusFree) ? "bonus" : "action",
+      spent: economy.inCombat && economy.action && (!via || economy.bonus)
+    };
+  });
 
   return {
     slots,
@@ -278,9 +335,10 @@ function slotHtml(entry, extra = "") {
 
 function commonHtml(entry) {
   const classes = ["zin-slot", "zin-slot-common", entry.spent ? "zin-spent" : ""].filter(Boolean).join(" ");
+  const bonusLine = entry.via ? `<br><em>${esc(t("CommonBonus", { feature: entry.via }))}</em>` : "";
   return `<button type="button" class="${classes}" data-action="common" data-common="${entry.id}"
-    aria-label="${esc(entry.name)}" data-tooltip="${esc(`<strong>${entry.name}</strong><br>${t(`CommonHint.${entry.id}`)}`)}" data-tooltip-direction="UP">
-    ${glyph(entry.id)}<span class="zin-slot-eco zin-eco-action"></span></button>`;
+    aria-label="${esc(entry.name)}" data-tooltip="${esc(`<strong>${esc(entry.name)}</strong><br>${esc(t(`CommonHint.${entry.id}`))}${bonusLine}`)}" data-tooltip-direction="UP">
+    ${glyph(entry.id)}<span class="zin-slot-eco ${ECONOMY_ICON[entry.activation]}"></span></button>`;
 }
 
 function sectionHtml(id, label, entries, render) {
@@ -333,7 +391,7 @@ function movementHtml(actor, token, economy, speed) {
   const over = move.used > move.max;
   const left = Math.max(0, Math.round((move.max - move.used) * 10) / 10);
   const tip = t("MovementTip", { used: fmt(move.used), max: fmt(move.max), left: fmt(left) })
-    + (economy.dash ? `<br>${t("MovementDash")}` : "");
+    + (economy.dash ? `<br>${t("MovementDash", { times: 1 + economy.dash })}` : "");
   return `<div class="zin-bar-speed zin-bar-move${over ? " zin-over" : ""}" data-tooltip="${esc(tip)}">
     ${glyph("dash")}<span>${esc(move.used.toLocaleString(game.i18n.lang))}<small>/${esc(fmt(move.max))}</small></span>
     <i class="zin-bar-move-track"><i style="width:${pct}%"></i></i>
@@ -517,7 +575,7 @@ async function onClick(event) {
       if ( item ) await item.use({ event });
       break;
     }
-    case "common": return useCommon(actor, target.dataset.common);
+    case "common": return useCommon(actor, target.dataset.common, event);
     case "economy": {
       if ( !combatantOf(actor) ) return ui.notifications.info(t("EconomyOutside"));
       const type = target.dataset.type;
@@ -547,14 +605,24 @@ function onContextMenu(event) {
   state.actor?.items.get(slot.dataset.itemId)?.sheet.render({ force: true });
 }
 
-async function useCommon(actor, id) {
+/**
+ * Ação comum. Quem tem Ação Ardilosa (e afins) gasta a Ação bônus enquanto ela estiver livre;
+ * Shift+clique, ou a Ação bônus já usada, gasta a Ação.
+ */
+async function useCommon(actor, id, event) {
   const def = COMMON_ACTIONS.find(a => a.id === id);
   if ( !def ) return;
-  if ( combatantOf(actor) ) await setEconomy(actor, id === "dash" ? { action: true, dash: true } : { action: true });
+  const via = bonusCommonOf(actor).get(id) ?? null;
+  const economy = economyOf(actor);
+  const type = (via && !event?.shiftKey && !(economy.inCombat && economy.bonus)) ? "bonus" : "action";
+  if ( economy.inCombat ) {
+    await setEconomy(actor, id === "dash" ? { [type]: true, dash: (economy.dash || 0) + 1 } : { [type]: true });
+  }
   if ( def.skill ) return actor.rollSkill({ skill: def.skill });
   if ( def.status ) await actor.toggleStatusEffect(def.status, { active: true });
+  const how = type === "bonus" ? ` <small>(${esc(t("Economy.bonus"))} · ${esc(via)})</small>` : "";
   const content = `<div class="zin-chat-card zin-common-action">
-    <header>${glyph(id)} ${esc(t(`Common.${id}`))}</header>
+    <header>${glyph(id)} ${esc(t(`Common.${id}`))}${how}</header>
     <p>${esc(t(`CommonHint.${id}`))}</p></div>`;
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content });
 }
@@ -685,6 +753,7 @@ export function registerCombatBar() {
   });
   Hooks.on("deleteCombat", onDeleteCombat);
   Hooks.on("dnd5e.postUseActivity", onPostUseActivity);
+  Hooks.on("dnd5e.rollAttack", onRollAttack);
 
   // Fecha a janelinha ao clicar fora da barra.
   document.addEventListener("pointerdown", event => {

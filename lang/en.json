@@ -353,7 +353,8 @@
       "ShortRest": "Short rest",
       "LongRest": "Long rest",
       "MovementTip": "Movement this turn: {used} of {max} ({left} left)",
-      "MovementDash": "Dash: movement doubled"
+      "MovementDash": "Dash: movement ×{times}",
+      "CommonBonus": "{feature}: spends your Bonus Action while it is free. Shift+click spends your Action."
     },
     "UntestedSystem": "Zintharion: the module was tested on dnd5e {tested} and this world runs {current}. Parts of the sheet or the combat bar may not work until the module is updated.",
     "Party": {
