@@ -76,6 +76,7 @@
       "Label": "Zintharion",
       "TabOverview": "Ficha",
       "TabCharacter": "Personagem",
+      "TabTraits": "Traços",
       "HD": "DV",
       "Init": "Ini",
       "Prof": "Prof.",
@@ -84,6 +85,8 @@
       "SaveOf": "Salvaguarda de {ability}",
       "SpellSlots": "Espaços de magia",
       "PassiveOf": "{skill} passiva (10 + modificador)",
+      "PassiveValue": "Passiva: {value}",
+      "SkillsToggle": "Mostrar ou ocultar a coluna de perícias",
       "SpellDC": "CD de magia"
     },
     "XP": {

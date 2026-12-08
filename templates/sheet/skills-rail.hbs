@@ -1,0 +1,28 @@
+<aside class="zin-skills" aria-label="{{ localize 'DND5E.Skills' }}">
+    {{#if zinSkills.length}}
+    <h3 class="zin-skills-title">
+        <i class="fas fa-briefcase" inert></i> {{ localize "DND5E.Skills" }}
+    </h3>
+    <ul class="zin-skill-list">
+        {{#each zinSkills}}{{> ".zin-skill-row" type="skill" }}{{/each}}
+    </ul>
+
+    {{#if zinTools.length}}
+    <h3 class="zin-skills-title zin-tools-title">
+        <i class="fas fa-hammer" inert></i> {{ localize "TYPES.Item.toolPl" }}
+    </h3>
+    <ul class="zin-skill-list">
+        {{#each zinTools}}{{> ".zin-skill-row" type="tool" }}{{/each}}
+    </ul>
+    {{/if}}
+    {{/if}}
+</aside>
+
+{{#*inline ".zin-skill-row"}}
+<li class="zin-skill" data-key="{{ key }}" {{#if reference}}data-reference-tooltip="{{ reference }}"{{/if}}>
+    <span class="zin-prof zin-prof-{{ prof }}" {{#if hover}}data-tooltip="{{ hover }}" aria-label="{{ hover }}"{{/if}}></span>
+    <a class="zin-skill-name {{ @root.rollableClass }}" data-action="roll" data-type="{{ type }}">{{ label }}</a>
+    <span class="zin-skill-ability">{{ abbreviation }}</span>
+    <span class="zin-skill-mod" {{#if passive}}data-tooltip="{{ localize 'ZINTHARION.Sheet.PassiveValue' value=passive }}"{{/if}}>{{ dnd5e-formatModifier total }}</span>
+</li>
+{{/inline}}

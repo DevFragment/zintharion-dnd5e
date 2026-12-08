@@ -8,6 +8,54 @@ import {
 
 const T = path => `modules/${MODULE_ID}/templates/sheet/${path}`;
 
+/** Tamanho padrão da ficha (cabe numa tela 1080p com 125% de escala sem cobrir o mapa todo). */
+const DEFAULT_SIZE = { width: 900, height: 720 };
+
+/** Flag do usuário com o último tamanho da ficha Zintharion (separado do tamanho da ficha padrão do dnd5e). */
+const SIZE_FLAG = "sheetSize";
+
+/** Coluna de perícias aberta ou fechada (por navegador). */
+const RAIL_KEY = `${MODULE_ID}.skillsRail`;
+
+/**
+ * Tamanho inicial: o último que a pessoa usou ou o padrão, sem passar do tamanho da tela.
+ * @param {object} [position]  Posição pedida por quem abriu a ficha (tem prioridade).
+ */
+function initialPosition(position={}) {
+  const saved = game.user?.getFlag(MODULE_ID, SIZE_FLAG) ?? {};
+  const maxWidth = Math.max(620, window.innerWidth - 40);
+  const maxHeight = Math.max(480, window.innerHeight - 40);
+  return {
+    width: Math.min(Number(saved.width) || DEFAULT_SIZE.width, maxWidth),
+    height: Math.min(Number(saved.height) || DEFAULT_SIZE.height, maxHeight),
+    ...position
+  };
+}
+
+/** Guarda o tamanho da ficha depois que a pessoa redimensiona (só largura e altura). */
+function saveSize({ width, height }={}) {
+  if ( !Number.isFinite(width) || !Number.isFinite(height) ) return;
+  const saved = game.user.getFlag(MODULE_ID, SIZE_FLAG) ?? {};
+  if ( (saved.width === Math.round(width)) && (saved.height === Math.round(height)) ) return;
+  game.user.setFlag(MODULE_ID, SIZE_FLAG, { width: Math.round(width), height: Math.round(height) })
+    .catch(err => console.warn(`${MODULE_ID} | Tamanho da ficha`, err));
+}
+
+/**
+ * Abre ou fecha a coluna de perícias.
+ * @this {ApplicationV2}
+ */
+function onToggleSkills(event, target) {
+  const closed = !this.element.classList.contains("zin-rail-closed");
+  try { localStorage.setItem(RAIL_KEY, closed ? "closed" : "open"); } catch (err) { /* armazenamento indisponível */ }
+  this.element.classList.toggle("zin-rail-closed", closed);
+  target?.setAttribute("aria-pressed", String(!closed));
+}
+
+function railClosed() {
+  try { return localStorage.getItem(RAIL_KEY) === "closed"; } catch (err) { return false; }
+}
+
 /**
  * Cria a classe da ficha Zintharion. Precisa ser chamada depois do init do dnd5e,
  * porque estende a ficha de personagem do sistema.
@@ -20,8 +68,9 @@ export function createZintharionCharacterSheet() {
     /** @override */
     static DEFAULT_OPTIONS = {
       classes: ["zintharion-layout"],
-      position: { width: 980, height: 860 },
+      position: { ...DEFAULT_SIZE },
       actions: {
+        zinToggleSkills: onToggleSkills,
         zinDiaryAdd: onDiaryAdd,
         zinDiaryDelete: onDiaryDelete,
         zinDiaryToggle: onDiaryToggle,
@@ -45,6 +94,11 @@ export function createZintharionCharacterSheet() {
           id: "tabs",
           classes: ["zin-tabs"],
           template: T("tabs.hbs")
+        },
+        // Coluna de perícias: fica ao lado de todas as abas (rolar sem trocar de aba).
+        zinSkills: {
+          container: { classes: ["main-content"], id: "main" },
+          template: T("skills-rail.hbs")
         },
         // A antiga barra lateral vira a aba "Ficha" (favoritos, exaustão, morte).
         sidebar: {
@@ -73,14 +127,36 @@ export function createZintharionCharacterSheet() {
       ...Base.TABS.flatMap(t => {
         if ( t.tab === "details" ) return [{ ...t, label: "ZINTHARION.Sheet.TabCharacter", icon: "fas fa-user-shield" }];
         if ( t.tab === "biography" ) return [t, { tab: "diary", label: "ZINTHARION.Diary.Tab", icon: "fas fa-book-open" }];
+        // "Traços Especiais" encurtado para as abas caberem numa linha com a coluna de perícias.
+        if ( t.tab === "specialTraits" ) return [{ ...t, label: "ZINTHARION.Sheet.TabTraits" }];
         return [t];
       })
     ];
 
-    /** Tamanho inicial maior que a ficha padrão (o layout é mais largo). */
+    /** Abre no último tamanho usado (ou no padrão), nunca maior que a tela. */
     constructor(options={}) {
-      options.position = { width: 980, height: 860, ...(options.position ?? {}) };
+      options.position = initialPosition(options.position);
       super(options);
+    }
+
+    /**
+     * O dnd5e grava o tamanho a cada mudança de posição, numa preferência compartilhada com a ficha padrão.
+     * Aqui nada é gravado nessa hora: o Foundry também muda o tamanho sozinho (tela pequena, console aberto)
+     * e isso não pode virar a preferência da pessoa.
+     * @inheritDoc
+     */
+    _onPosition(position) {
+      this._saveSheetPosition ??= () => {};
+      super._onPosition(position);
+    }
+
+    /** Grava o tamanho só quando a pessoa arrasta o canto da janela. */
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      const handle = this.element.querySelector(".window-resize-handle");
+      handle?.addEventListener("pointerdown", () => {
+        window.addEventListener("pointerup", () => setTimeout(() => saveSize(this.position), 50), { once: true });
+      });
     }
 
     /** Abre na aba "Personagem", como na referência. */
@@ -118,6 +194,10 @@ export function createZintharionCharacterSheet() {
       // de vida apareceriam duas vezes no formulário e a ficha não salvaria.
       this.element.querySelectorAll(".zin-overview .sidebar > .card").forEach(el => el.remove());
       await super._onRender(context, options);
+      const editMode = this._mode === (this.constructor.MODES?.EDIT ?? 2);
+      this.element.classList.toggle("zin-mode-edit", editMode);
+      this.element.classList.toggle("zin-rail-closed", railClosed());
+      this.element.querySelector(".zin-skills-toggle")?.setAttribute("aria-pressed", String(!railClosed()));
       try { addPlutoniumImportButton(this); } catch (err) { console.warn(`${MODULE_ID} | Plutonium Import`, err); }
       try {
         enhanceInventory(this);
@@ -135,10 +215,37 @@ export function createZintharionCharacterSheet() {
       if ( (partId === "header") && !this.actor.limited ) await this.#prepareZinHeader(context, options);
       if ( partId === "tabs" ) context.zinLogo = game.settings.get(MODULE_ID, "logoPath") || null;
       if ( partId === "diary" ) context.zinDiary = await prepareDiaryContext(this);
+      if ( partId === "zinSkills" ) {
+        try { this.#prepareZinSkills(context); } catch (err) { console.warn(`${MODULE_ID} | Perícias`, err); }
+      }
       if ( (partId === "sidebar") && !this.actor.limited ) {
         try { this.#prepareZinOverview(context); } catch (err) { console.warn(`${MODULE_ID} | Aba Ficha`, err); }
       }
       return context;
+    }
+
+    /* -------------------------------------------- */
+
+    /**
+     * Coluna de perícias: mesmos dados da aba Personagem do dnd5e (total, passiva, proficiência).
+     * As ferramentas só aparecem se o personagem tiver alguma.
+     * @param {object} context
+     */
+    #prepareZinSkills(context) {
+      if ( this.actor.limited ) return;
+      const PROF = { 0: "none", 0.5: "half", 1: "full", 2: "expert" };
+      const map = entry => ({
+        key: entry.key,
+        label: entry.label,
+        abbreviation: entry.abbreviation,
+        total: entry.total,
+        passive: entry.passive,
+        prof: PROF[entry.prof?.multiplier ?? entry.value] ?? "none",
+        hover: entry.hover ? game.i18n.localize(entry.hover) : "",
+        reference: entry.reference
+      });
+      context.zinSkills = this._prepareSkillsTools(context, "skills").map(map);
+      context.zinTools = this._prepareSkillsTools(context, "tools").map(map);
     }
 
     /* -------------------------------------------- */

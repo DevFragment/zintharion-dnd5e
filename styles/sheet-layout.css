@@ -41,10 +41,10 @@
   flex: 0 0 auto;
   position: relative;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 190px;
-  column-gap: 22px;
+  grid-template-columns: 168px minmax(0, 1fr) 160px;
+  column-gap: 18px;
   align-items: stretch;
-  padding: 56px 22px 16px;
+  padding: 46px 18px 12px;
   background: none;
   border: none;
   border-bottom: 1px solid var(--zin-gold);
@@ -84,7 +84,7 @@
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-portrait {
   position: relative;
   width: 100%;
-  height: 168px;
+  height: 132px;
   border-radius: 10px;
   border: 2px solid var(--zin-gold);
   box-shadow:
@@ -174,7 +174,7 @@
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-header .zin-name {
   width: 100%;
   font-family: var(--dnd5e-font-modesto), serif;
-  font-size: 42px;
+  font-size: 36px;
   line-height: 1.1;
   height: auto;
   padding: 0;
@@ -212,7 +212,7 @@
   display: flex;
   flex-wrap: wrap;
   row-gap: 2px;
-  margin: 2px 0 14px;
+  margin: 2px 0 10px;
   font-size: var(--font-size-13);
   color: var(--zin-muted);
 }
@@ -237,7 +237,7 @@
 .zintharion-layout .zin-stats {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
 }
 
@@ -254,7 +254,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 64px;
+  width: 58px;
   flex: none;
 }
 
@@ -271,8 +271,8 @@
 /* Hexágono (atributos e iniciativa): moldura dourada + miolo azul */
 .zintharion-layout .zin-hex {
   position: relative;
-  width: 62px;
-  height: 70px;
+  width: 58px;
+  height: 66px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -314,7 +314,7 @@
 
 .zintharion-layout .zin-hex-mod {
   font-family: var(--dnd5e-font-roboto);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1;
   color: #FFFFFF;
@@ -383,8 +383,8 @@
 /* Classe de Armadura: escudo */
 .zintharion-layout .zin-shield {
   position: relative;
-  width: 60px;
-  height: 70px;
+  width: 56px;
+  height: 66px;
   display: grid;
   place-items: center;
   padding-bottom: 10px;
@@ -498,7 +498,7 @@
 
 /* Medalhão de rank (reaproveita aura/brilho/fita do tema) */
 .zintharion-layout .zin-rank-medal {
-  --crest-size: 70px;
+  --crest-size: 62px;
   position: relative;
   width: calc(var(--crest-size) + 20px);
   display: flex;
@@ -533,8 +533,8 @@
 }
 
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-level .level-badge {
-  width: 70px;
-  height: 70px;
+  width: 62px;
+  height: 62px;
   margin: 0;
 }
 
@@ -626,7 +626,7 @@
   gap: 0;
   width: auto;
   margin: 0;
-  padding: 0 48px 0 10px;
+  padding: 0 46px 0 6px;
   background: linear-gradient(180deg, var(--zin-navy-2), var(--zin-navy));
   border: none;
   border-bottom: 1px solid var(--zin-line);
@@ -641,13 +641,13 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
-  padding: 10px 10px 9px;
+  padding: 9px 8px 8px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
   color: var(--zin-muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -703,8 +703,183 @@
 
 .dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .main-content,
 .dnd5e2.sheet.actor.character.zintharion-layout.sidebar-collapsed .sheet-body .main-content {
+  grid-template-columns: 206px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 6px 12px 14px;
+  overflow: hidden;
+}
+
+/* A coluna de perícias e as abas rolam cada uma por si (a coluna nunca some ao rolar uma aba longa) */
+.dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .main-content > .tab-body {
+  min-height: 0;
+  height: 100%;
+  padding-right: 6px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--zin-line) transparent;
+}
+
+/* :not(.zin-x) só aumenta a prioridade: precisa vencer as larguras da coluna nos tamanhos menores */
+.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .limited) .sheet-body .main-content:not(.zin-x) {
   grid-template-columns: minmax(0, 1fr);
-  padding: 14px 16px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout:is(.zin-rail-closed, .limited) .zin-skills {
+  display: none;
+}
+
+/* ---------- Coluna de perícias (visível em todas as abas) ---------- */
+
+.zintharion-layout .zin-skills {
+  align-self: start;
+  max-height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--zin-line) transparent;
+  padding: 8px 6px 8px 8px;
+  border: 1px solid var(--zin-line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--zin-panel), var(--zin-deep));
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-skills-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 2px 4px 0;
+  padding: 0 0 5px;
+  border: none;
+  border-bottom: 1px solid rgba(217, 178, 76, 0.4);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--zin-gold-light);
+}
+
+.zintharion-layout .zin-skills-title i {
+  color: var(--zin-gold);
+}
+
+
+.zintharion-layout .zin-tools-title {
+  margin-top: 10px;
+}
+
+.zintharion-layout .zin-skill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zintharion-layout .zin-skill {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) 22px 28px;
+  align-items: center;
+  column-gap: 4px;
+  min-height: 23px;
+  padding: 0 2px 0 3px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.zintharion-layout .zin-skill:nth-child(even) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.zintharion-layout .zin-skill:hover {
+  background: rgba(60, 198, 180, 0.12);
+}
+
+.zintharion-layout .zin-skill-name {
+  overflow: hidden;
+  color: var(--zin-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zintharion-layout .zin-skill-name.rollable:hover {
+  color: var(--zin-gold-light);
+  text-shadow: 0 0 6px rgba(217, 178, 76, 0.5);
+}
+
+.zintharion-layout .zin-skill-ability {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--zin-muted);
+}
+
+.zintharion-layout .zin-skill-mod {
+  font-weight: 800;
+  text-align: right;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Proficiência: vazio, meia, proficiente, especialista */
+.zintharion-layout .zin-prof {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--zin-gold-dark);
+  border-radius: 50%;
+}
+
+.zintharion-layout .zin-prof-half {
+  border-color: var(--zin-gold);
+  background: linear-gradient(90deg, var(--zin-gold) 50%, transparent 50%);
+}
+
+.zintharion-layout .zin-prof-full {
+  border-color: var(--zin-gold);
+  background: var(--zin-gold);
+}
+
+.zintharion-layout .zin-prof-expert {
+  border-color: var(--zin-gold-light);
+  background: var(--zin-gold-light);
+  box-shadow: 0 0 0 2px var(--zin-navy), 0 0 0 3px var(--zin-gold);
+}
+
+/* Aba Personagem: com a coluna aberta, a lista repetida de perícias sai (no modo Editar ela fica, para configurar) */
+.dnd5e2.sheet.actor.character.zintharion-layout:not(.zin-rail-closed):not(.zin-mode-edit) .tab[data-tab="details"] > .left {
+  display: none;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout:not(.zin-rail-closed):not(.zin-mode-edit) .sheet-body .tab-body .tab[data-tab="details"].col-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Botão da coluna de perícias, no começo da barra de abas */
+.dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs .zin-skills-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  min-height: 0;
+  margin: 4px 6px 4px 0;
+  padding: 0;
+  border: 1px solid var(--zin-line);
+  border-radius: 6px;
+  background: rgba(10, 26, 36, 0.6);
+  color: var(--zin-muted);
+  font-size: 13px;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs .zin-skills-toggle[aria-pressed="true"] {
+  border-color: var(--zin-gold);
+  background: linear-gradient(180deg, rgba(217, 178, 76, 0.22), rgba(10, 26, 36, 0.8));
+  color: var(--zin-gold-light);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout nav.zin-tabs .zin-skills-toggle:hover {
+  color: #FFFFFF;
+  border-color: var(--zin-gold-light);
 }
 
 .dnd5e2.sheet.actor.character.zintharion-layout.tab-details .tab-body {

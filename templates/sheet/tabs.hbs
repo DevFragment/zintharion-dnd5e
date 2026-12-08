@@ -1,4 +1,10 @@
 <nav class="tabs sheet-tabs zin-tabs" data-group="primary" aria-roledescription="{{localize 'SHEETS.FormNavLabel'}}">
+    {{!-- Abre/fecha a coluna de perícias (fica à esquerda, em cima dela) --}}
+    <button type="button" class="zin-skills-toggle unbutton always-interactive" data-action="zinToggleSkills"
+            data-tooltip="ZINTHARION.Sheet.SkillsToggle" aria-label="{{ localize 'ZINTHARION.Sheet.SkillsToggle' }}"
+            aria-pressed="true">
+        <i class="fas fa-list-check" inert></i>
+    </button>
     {{~#each tabs}}
     <a class="item control {{#if active}}active{{/if}} {{ cssClass }}" data-action="tab" data-group="primary"
        data-tab="{{ id }}" aria-label="{{ localize label }}">

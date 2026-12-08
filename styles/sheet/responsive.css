@@ -71,7 +71,14 @@
   }
 
   .dnd5e2.sheet.actor.character.zintharion-layout .zin-overview.active {
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .main-content,
+  .dnd5e2.sheet.actor.character.zintharion-layout.sidebar-collapsed .sheet-body .main-content {
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 12px;
   }
 }
 
@@ -178,6 +185,32 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     align-items: start;
+  }
+
+  /* Perícias: a coluna vira um bloco em cima das abas, em várias colunas */
+  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .main-content,
+  .dnd5e2.sheet.actor.character.zintharion-layout.sidebar-collapsed .sheet-body .main-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 10px;
+    overflow: hidden auto;
+  }
+
+  /* Aqui a ficha inteira rola junta (perícias em cima, aba embaixo) */
+  .dnd5e2.sheet.actor.character.zintharion-layout .sheet-body .main-content > .tab-body {
+    height: auto;
+    overflow: visible;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-skills {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .dnd5e2.sheet.actor.character.zintharion-layout .zin-skill-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    column-gap: 10px;
   }
 
   /* Aba Personagem do dnd5e (perícias | resto) */

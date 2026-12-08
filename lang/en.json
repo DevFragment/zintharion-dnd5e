@@ -76,6 +76,7 @@
       "Label": "Zintharion",
       "TabOverview": "Overview",
       "TabCharacter": "Character",
+      "TabTraits": "Traits",
       "HD": "HD",
       "Init": "Init",
       "Prof": "Prof.",
@@ -84,6 +85,8 @@
       "SaveOf": "{ability} saving throw",
       "SpellSlots": "Spell slots",
       "PassiveOf": "Passive {skill} (10 + modifier)",
+      "PassiveValue": "Passive: {value}",
+      "SkillsToggle": "Show or hide the skills column",
       "SpellDC": "Spell DC"
     },
     "XP": {
