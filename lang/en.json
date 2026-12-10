@@ -359,7 +359,13 @@
       "Round": "Round {round}",
       "OutOfCombat": "Out of combat",
       "ScrollBack": "Previous icons",
-      "ScrollMore": "More icons"
+      "ScrollMore": "More icons",
+      "Cantrips": "Cantrips",
+      "Slots": "Slots",
+      "LayoutAll": "Expand",
+      "LayoutAllTip": "Show every icon at once",
+      "LayoutGroups": "Group",
+      "LayoutGroupsTip": "Back to titled groups"
     },
     "UntestedSystem": "Zintharion: the module was tested on dnd5e {tested} and this world runs {current}. Parts of the sheet or the combat bar may not work until the module is updated.",
     "Party": {

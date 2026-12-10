@@ -359,7 +359,13 @@
       "Round": "Rodada {round}",
       "OutOfCombat": "Fora de combate",
       "ScrollBack": "Ícones anteriores",
-      "ScrollMore": "Mais ícones"
+      "ScrollMore": "Mais ícones",
+      "Cantrips": "Truques",
+      "Slots": "Espaços",
+      "LayoutAll": "Expandir",
+      "LayoutAllTip": "Mostrar todos os ícones de uma vez",
+      "LayoutGroups": "Agrupar",
+      "LayoutGroupsTip": "Voltar aos grupos com título"
     },
     "UntestedSystem": "Zintharion: o módulo foi testado no dnd5e {tested} e este mundo usa o {current}. Partes da ficha ou da barra de combate podem não funcionar até o módulo ser atualizado.",
     "Party": {

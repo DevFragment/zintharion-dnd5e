@@ -6,8 +6,9 @@
  * - Retrato com vida (dano, cura, PV temporário), CA, condições e deslocamento.
  * - Recursos do turno: Ação, Ação bônus e Reação (apagam ao usar, voltam no início do seu turno),
  *   espaços de magia, Concentração Expandida e Exaustão.
- * - Grade de ícones: ações comuns, ataques, magias, características e itens. Clique usa,
- *   botão direito abre o item.
+ * - Ícones em grupos com título (ações, características, magias por círculo com os espaços
+ *   que sobram, itens), filtráveis por aba; ou tudo de uma vez no modo "Tudo à vista".
+ *   Clique usa, botão direito abre o item.
  * - Testes (atributos, salvaguardas, perícias, iniciativa, morte), descanso e encerrar turno.
  */
 import { MODULE_ID } from "../constants.mjs";
@@ -18,6 +19,9 @@ const ECONOMY_FLAG = "economy";
 const ECONOMY_TYPES = ["action", "bonus", "reaction"];
 const TAB_KEY = `${MODULE_ID}.combatBarTab`;
 const TABS = ["all", "common", "spells", "items", "passives"];
+/** "groups": grupos com título e os espaços de cada círculo (padrão). "all": todos os ícones de uma vez. */
+const LAYOUT_KEY = `${MODULE_ID}.combatBarLayout`;
+const layoutOf = () => (localStorage.getItem(LAYOUT_KEY) === "all" ? "all" : "groups");
 
 const t = (key, data) => (data ? game.i18n.format(`ZINTHARION.Bar.${key}`, data) : game.i18n.localize(`ZINTHARION.Bar.${key}`));
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
@@ -283,9 +287,6 @@ function itemEntry(item, { slots, economy }) {
   };
 }
 
-/** Armas que ficam nos dois soquetes grandes: as equipadas (no PdM, as duas primeiras). */
-const WEAPON_SOCKETS = 2;
-
 function buildSections(actor, economy) {
   const slots = slotLevels(actor);
   const ctx = { slots, economy };
@@ -313,13 +314,10 @@ function buildSections(actor, economy) {
     };
   });
 
-  const weaponEntries = weapons.map(i => itemEntry(i, ctx));
   return {
     slots,
-    weapons: weaponEntries.slice(0, WEAPON_SOCKETS),
+    weapons: weapons.map(i => itemEntry(i, ctx)),
     common,
-    // Só as armas que não couberam nos soquetes grandes (antes o Ataque Desarmado aparecia duas vezes).
-    attacks: weaponEntries.slice(WEAPON_SOCKETS),
     spells: spells.map(i => itemEntry(i, ctx)),
     features: features.map(i => itemEntry(i, ctx)),
     items: items.map(i => itemEntry(i, ctx)),
@@ -332,20 +330,10 @@ function buildSections(actor, economy) {
 /* -------------------------------------------- */
 
 const ECONOMY_ICON = { action: "zin-eco-action", bonus: "zin-eco-bonus", reaction: "zin-eco-reaction" };
-const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
 /** Glifo do Zintharion (silhueta branca usada como máscara, pega a cor do texto). Caminho absoluto: vai numa variável CSS. */
 const glyph = (name, cls = "") =>
   `<span class="zin-glyph ${cls}" style="--zin-glyph:url('${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/glyphs/${name}.png`)}')" aria-hidden="true"></span>`;
-
-/** Estrela de quatro pontas do Zintharion (mesma técnica de máscara dos glifos). */
-const star = (cls = "") =>
-  `<span class="zin-glyph ${cls}" style="--zin-glyph:url('${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/bar/star.svg`)}')" aria-hidden="true"></span>`;
-
-const SECTION_GLYPH = {
-  common: "dash", attacks: "weapons", spells: "spells", features: "features", items: "consumables", passives: "saves"
-};
-const TAB_GLYPH = { common: "dash", spells: "spells", items: "consumables", passives: "saves" };
 
 function tooltipAttrs(entry) {
   const html = dnd5e.utils.loadingTooltip?.({ uuid: entry.uuid })
@@ -360,13 +348,17 @@ const costMark = cost => ((cost === "bonus") || (cost === "reaction"))
 function slotHtml(entry, extra = "") {
   const classes = ["zin-slot", extra, entry.empty ? "zin-empty" : "", entry.spent ? "zin-spent" : "",
     entry.tint ? "zin-tinted" : ""].filter(Boolean).join(" ");
-  const level = entry.level ? `<span class="zin-slot-level">${ROMAN[entry.level] ?? entry.level}</span>` : "";
+  // Círculo da magia no canto (no modo em grupos o título do grupo já diz, e o número some).
+  const level = entry.level ? `<span class="zin-slot-level">${entry.level}</span>` : "";
   const badge = entry.badge ? `<span class="zin-slot-badge">${esc(entry.badge)}</span>` : "";
   return `<button type="button" class="${classes}" data-action="use" data-item-id="${entry.id}"
     data-cost="${esc(entry.activation)}"${entry.slotKey ? ` data-slot="${entry.slotKey}"` : ""}${entry.tint ? ` style="--tint:${entry.tint}"` : ""}
     aria-label="${esc(entry.name)}" ${tooltipAttrs(entry)}>
     <img src="${esc(entry.img)}" alt="" draggable="false">${costMark(entry.activation)}${level}${badge}</button>`;
 }
+
+const weaponHtml = entry => slotHtml(entry, "zin-slot-weapon");
+const plainHtml = entry => slotHtml(entry);
 
 function commonHtml(entry) {
   const classes = ["zin-slot", "zin-slot-common", entry.spent ? "zin-spent" : ""].filter(Boolean).join(" ");
@@ -376,16 +368,75 @@ function commonHtml(entry) {
     ${glyph(entry.id)}${costMark(entry.activation)}</button>`;
 }
 
-/** Grupo de ícones. No lugar de um título, um marco gravado com o glifo da categoria (o nome vem na dica). */
-function groupHtml(id, label, entries, render) {
-  if ( !entries.length ) return "";
+/** Diamantes Astrais de um nível de espaço: acesos os que sobram. */
+function diamondsHtml(slot) {
+  const label = slot.pact ? t("Pact", { level: slot.level }) : `${slot.level}º`;
+  const key = slot.pact ? "pact" : String(slot.level);
+  const gems = Array.from({ length: slot.max }, (_, i) => `<i class="${i < slot.value ? "zin-lit" : ""}"></i>`).join("");
+  return `<span class="zin-slot-gems${slot.pact ? " zin-pact" : ""}${slot.value ? "" : " zin-dry"}" data-slot="${key}" data-level="${slot.level}"
+    data-tooltip="${esc(t("SlotsTip", { label, value: slot.value, max: slot.max }))}" data-tooltip-direction="UP">${gems}</span>`;
+}
+
+/** Grupo com título em cima (e, nos círculos de magia, os espaços que sobram ao lado do título). */
+function groupHtml(id, label, html, head = "") {
+  if ( !html && !head ) return "";
   return `<div class="zin-bar-group" data-section="${id}">
-    <span class="zin-bar-mark" data-tooltip="${esc(label)}" data-tooltip-direction="UP">${glyph(SECTION_GLYPH[id] ?? "features")}</span>
-    <div class="zin-bar-grid" role="group" aria-label="${esc(label)}">${entries.map(e => render(e)).join("")}</div>
+    <div class="zin-group-head"><span>${esc(label)}</span>${head}</div>
+    <div class="zin-bar-grid" role="group" aria-label="${esc(label)}">${html}</div>
   </div>`;
 }
 
-/* ---------- Selo: retrato no círculo ritual, vida no arco, condições em órbita ---------- */
+/** Magias separadas por círculo. Um nível com espaços e sem magia preparada aparece só com o título (serve para subir o círculo). */
+function spellGroupsHtml(spells, slots) {
+  const groups = new Map();
+  const add = key => { if ( !groups.has(key) ) groups.set(key, []); return groups.get(key); };
+  for ( const entry of spells ) add(!entry.level ? "0" : (entry.slotKey === "pact" ? "pact" : String(entry.level))).push(entry);
+  for ( const slot of slots ) add(slot.pact ? "pact" : String(slot.level));
+  const pact = slots.find(s => s.pact);
+  const order = key => (key === "pact" ? (pact?.level ?? 0) + 0.5 : Number(key));
+  return [...groups.entries()].sort((a, b) => order(a[0]) - order(b[0])).map(([key, list]) => {
+    const slot = slots.find(s => (key === "pact" ? s.pact : (!s.pact && String(s.level) === key)));
+    const label = key === "0" ? t("Cantrips") : key === "pact" ? t("Pact", { level: pact?.level ?? "" }) : `${key}º`;
+    return groupHtml(`spells-${key}`, label, list.map(plainHtml).join(""), slot ? diamondsHtml(slot) : "");
+  }).join("");
+}
+
+/** Tabela dos espaços de magia, ao lado dos ícones no modo "Tudo à vista". */
+function ledgerHtml(slots) {
+  if ( !slots.length ) return "";
+  return `<div class="zin-bar-ledger">
+    <span class="zin-ledger-title">${esc(t("Slots"))}</span>
+    ${slots.map(s => `<span class="zin-ledger-row"><b>${s.level}º</b>${diamondsHtml(s)}</span>`).join("")}
+  </div>`;
+}
+
+/* ---------- Selo: retrato no círculo ritual, vida no arco, condições em volta ---------- */
+
+/** Condições do personagem, com Concentração e Exaustão primeiro (e o número delas no canto). */
+function statusesOf(actor) {
+  const list = [];
+  const find = id => CONFIG.statusEffects.find(s => s.id === id);
+  const concentration = actor.concentration?.effects?.size ?? 0;
+  if ( concentration ) {
+    const limit = actor.system.attributes?.concentration?.limit ?? 1;
+    const dc = 10 + (isExpandedConcentration() ? getDcModifier(concentration) : 0);
+    const effect = find("concentrating");
+    list.push({ img: effect?.img ?? "systems/dnd5e/icons/svg/statuses/concentrating.svg",
+      tip: `<strong>${esc(t("Concentration"))}</strong><br>${esc(t("ConcentrationTip", { dc }))}`,
+      badge: limit > 1 ? `${concentration}/${limit}` : "", kind: "conc" });
+  }
+  const exhaustion = Number(actor.system.attributes?.exhaustion) || 0;
+  if ( exhaustion ) {
+    list.push({ img: find("exhaustion")?.img ?? "systems/dnd5e/icons/svg/statuses/exhaustion.svg",
+      tip: `${esc(t("Exhaustion"))} ${exhaustion}`, badge: String(exhaustion), kind: "exh" });
+  }
+  for ( const id of actor.statuses ?? [] ) {
+    if ( ["concentrating", "exhaustion"].includes(id) ) continue;
+    const effect = find(id);
+    if ( effect ) list.push({ img: effect.img, tip: esc(game.i18n.localize(effect.name)), badge: "", kind: "" });
+  }
+  return list.slice(0, 6);
+}
 
 function sigilHtml(actor, token) {
   const hp = actor.system.attributes?.hp ?? {};
@@ -396,12 +447,8 @@ function sigilHtml(actor, token) {
   const tone = value <= 0 ? "down" : pct > 50 ? "ok" : pct > 25 ? "hurt" : "bad";
   const ac = actor.system.attributes?.ac?.value ?? "—";
   const img = actor.img || token?.document?.texture?.src || "icons/svg/mystery-man.svg";
-  const statuses = [...(actor.statuses ?? [])]
-    .map(id => CONFIG.statusEffects.find(s => s.id === id))
-    .filter(s => s && s.id !== "concentrating")
-    .slice(0, 6);
-  const orbit = statuses.map((s, i) => `<img class="zin-sigil-status" style="--i:${i}" src="${esc(s.img)}" alt=""
-    data-tooltip="${esc(game.i18n.localize(s.name))}">`).join("");
+  const orbit = statusesOf(actor).map((s, i) => `<span class="zin-sigil-status${s.kind ? ` zin-st-${s.kind}` : ""}" style="--i:${i}"
+    data-tooltip="${esc(s.tip)}"><img src="${esc(s.img)}" alt="">${s.badge ? `<em>${esc(s.badge)}</em>` : ""}</span>`).join("");
   const ring = foundry.utils.getRoute(`modules/${MODULE_ID}/assets/bar/sigil-ring.svg`);
 
   return `<div class="zin-bar-sigil zin-hp-${tone}" style="--hp:${pct / 100}">
@@ -421,28 +468,9 @@ function sigilHtml(actor, token) {
   </div>`;
 }
 
-/* ---------- Brasão: pedras do turno, deslocamento e marcas (Concentração, Exaustão) ---------- */
+/* ---------- Brasão: as pedras do turno ---------- */
 
-function moveHtml(actor, token, economy) {
-  const walk = actor.system.attributes?.movement?.walk;
-  const units = actor.system.attributes?.movement?.units;
-  const speed = walk ? (dnd5e.utils.formatLength?.(walk, units) ?? `${walk} ${units ?? ""}`) : "";
-  const move = movementOf(actor, token, economy);
-  if ( !move ) return speed
-    ? `<span class="zin-crest-move" data-tooltip="${esc(t("Speed"))}">${glyph("dash")}<span>${esc(speed)}</span></span>` : "";
-  const fmt = v => (dnd5e.utils.formatLength?.(v, move.units) ?? `${v} ${move.units}`);
-  const pct = Math.min(100, Math.round((move.used / Math.max(1, move.max)) * 100));
-  const over = move.used > move.max;
-  const left = Math.max(0, Math.round((move.max - move.used) * 10) / 10);
-  const tip = t("MovementTip", { used: fmt(move.used), max: fmt(move.max), left: fmt(left) })
-    + (economy.dash ? `<br>${t("MovementDash", { times: 1 + economy.dash })}` : "");
-  return `<span class="zin-crest-move zin-live${over ? " zin-over" : ""}" data-tooltip="${esc(tip)}">
-    ${glyph("dash")}<span><b>${esc(left.toLocaleString(game.i18n.lang))}</b><small> / ${esc(fmt(move.max))}</small></span>
-    <i class="zin-move-track"><i style="width:${100 - pct}%"></i></i>
-  </span>`;
-}
-
-function crestHtml(actor, token, economy) {
+function crestHtml(economy) {
   const gems = ECONOMY_TYPES.map(type => {
     const used = economy[type];
     const label = t(`Economy.${type}`);
@@ -451,61 +479,50 @@ function crestHtml(actor, token, economy) {
       data-tooltip="${esc(`${label}<br>${economy.inCombat ? (used ? t("EconomyUsed") : t("EconomyFree")) : t("EconomyOutside")}`)}"
       aria-label="${esc(label)}"><span class="zin-gem-set"><span class="zin-gem-stone"></span></span></button>`;
   }).join("");
-
-  const marks = [];
-  const concentration = actor.concentration?.effects?.size ?? 0;
-  if ( concentration ) {
-    const limit = actor.system.attributes?.concentration?.limit ?? 1;
-    const dc = 10 + (isExpandedConcentration() ? getDcModifier(concentration) : 0);
-    marks.push(`<span class="zin-crest-mark zin-mark-conc" data-tooltip="${esc(t("ConcentrationTip", { dc }))}">
-      ${glyph("spells")}<b>${concentration}/${limit}</b></span>`);
-  }
-  const exhaustion = Number(actor.system.attributes?.exhaustion) || 0;
-  if ( exhaustion ) {
-    marks.push(`<span class="zin-crest-mark zin-mark-exh" data-tooltip="${esc(t("Exhaustion"))}">${glyph("exhaustion")}<b>${exhaustion}</b></span>`);
-  }
-
-  return `<div class="zin-bar-crest">
-    <div class="zin-bar-gems">${gems}</div>
-    <div class="zin-crest-row">${moveHtml(actor, token, economy)}${marks.join("")}</div>
-  </div>`;
+  return `<div class="zin-bar-crest"><div class="zin-bar-gems">${gems}</div></div>`;
 }
 
-/* ---------- Pilares de cristal: espaços de magia por nível ---------- */
+/* ---------- Disco do turno: deslocamento no arco, ampulheta, rodada e ferramentas ---------- */
 
-function pillarsHtml(slots) {
-  if ( !slots.length ) return "";
-  return `<div class="zin-bar-pillars">${slots.map(s => {
-    const label = s.pact ? t("Pact", { level: s.level }) : `${s.level}º`;
-    const shards = Array.from({ length: s.max }, (_, i) => `<i class="${i < s.value ? "zin-lit" : ""}"></i>`).join("");
-    return `<span class="zin-pillar${s.pact ? " zin-pact" : ""}${s.value ? "" : " zin-dry"}" data-slot="${s.pact ? "pact" : s.level}" data-level="${s.level}"
-      data-tooltip="${esc(t("SlotsTip", { label, value: s.value, max: s.max }))}" data-tooltip-direction="UP">
-      <span class="zin-pillar-shards">${shards}</span><b>${s.pact ? star() : ROMAN[s.level] ?? s.level}</b></span>`;
-  }).join("")}</div>`;
-}
-
-function weaponsHtml(weapons) {
-  if ( !weapons.length ) {
-    return `<div class="zin-bar-weapons"><span class="zin-slot zin-slot-weapon zin-slot-blank" aria-hidden="true">${glyph("weapons")}</span></div>`;
+/** O que o arco e o cartucho do deslocamento mostram. Fora da sua vez, só o deslocamento do personagem. */
+function moveView(actor, token, economy) {
+  const walk = Number(actor.system.attributes?.movement?.walk) || 0;
+  const units = actor.system.attributes?.movement?.units;
+  const fmt = (v, u = units) => (dnd5e.utils.formatLength?.(v, u) ?? `${v} ${u ?? ""}`);
+  const move = movementOf(actor, token, economy);
+  if ( !move ) {
+    return { mv: 1, live: false, over: false, html: walk
+      ? `<span class="zin-turn-move" data-tooltip="${esc(t("Speed"))}">${glyph("dash")}<b>${esc(fmt(walk))}</b></span>` : "" };
   }
-  return `<div class="zin-bar-weapons${weapons.length === 1 ? " zin-single" : ""}">${weapons.map(w => slotHtml(w, "zin-slot-weapon")).join("")}</div>`;
+  const left = Math.max(0, Math.round((move.max - move.used) * 10) / 10);
+  const over = move.used > move.max;
+  const tip = t("MovementTip", { used: fmt(move.used, move.units), max: fmt(move.max, move.units), left: fmt(left, move.units) })
+    + (economy.dash ? `<br>${t("MovementDash", { times: 1 + economy.dash })}` : "");
+  return {
+    mv: Math.round((left / Math.max(1, move.max)) * 100) / 100,
+    live: true,
+    over,
+    html: `<span class="zin-turn-move" data-tooltip="${esc(tip)}">${glyph("dash")}<b>${esc(left.toLocaleString(game.i18n.lang))}</b><small>/ ${esc(fmt(move.max, move.units))}</small></span>`
+  };
 }
 
-/* ---------- Disco do turno: ampulheta, rodada e ferramentas em volta ---------- */
-
-function turnHtml(actor, slots) {
+function turnHtml(actor, token, economy) {
   const myTurn = isMyTurn(actor);
   const started = !!game.combat?.started;
   const canEnd = myTurn || (game.user.isGM && started);
   const ring = foundry.utils.getRoute(`modules/${MODULE_ID}/assets/bar/sigil-ring.svg`);
+  const move = moveView(actor, token, economy);
   const tool = (action, name, label) =>
     `<button type="button" class="zin-turn-tool" data-action="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}">${glyph(name)}</button>`;
-  return `<div class="zin-bar-turn${myTurn ? " zin-my-turn" : ""}${started ? "" : " zin-no-combat"}">
-    ${pillarsHtml(slots)}
+  const classes = ["zin-bar-turn", myTurn ? "zin-my-turn" : "", started ? "" : "zin-no-combat",
+    move.live ? "" : "zin-move-idle", move.over ? "zin-move-over" : ""].filter(Boolean).join(" ");
+  return `<div class="${classes}" style="--mv:${move.mv}">
+    ${move.html}
     <button type="button" class="zin-bar-end" data-action="endTurn" ${canEnd ? "" : "disabled"}
       data-tooltip="${esc(started ? (myTurn ? t("EndTurn") : t("NotYourTurn")) : t("NoCombat"))}" aria-label="${esc(t("EndTurn"))}">
-      <img class="zin-turn-ring" src="${esc(ring)}" alt="" aria-hidden="true">
-      ${glyph("hourglass")}
+      <span class="zin-turn-arc" aria-hidden="true"></span>
+      <span class="zin-turn-face"><img class="zin-turn-ring" src="${esc(ring)}" alt="" aria-hidden="true">${glyph("hourglass")}</span>
+      <img class="zin-turn-frame" src="${esc(ring)}" alt="" aria-hidden="true">
     </button>
     <span class="zin-turn-round">${started ? esc(t("Round", { round: game.combat.round })) : esc(t("OutOfCombat"))}</span>
     <div class="zin-turn-tools">
@@ -516,7 +533,10 @@ function turnHtml(actor, slots) {
   </div>`;
 }
 
-function tabsHtml(active, sections) {
+/* ---------- Filtros e o modo "Tudo à vista" ---------- */
+
+/** Abas com o nome escrito (mais claro que só ícone) e, embaixo, o botão que expande para ver tudo. */
+function tabsHtml(active, sections, layout) {
   const count = {
     all: 1,
     common: 1,
@@ -524,10 +544,13 @@ function tabsHtml(active, sections) {
     items: sections.items.length,
     passives: sections.passives.length
   };
+  const all = layout === "all";
   return `<nav class="zin-bar-tabs" aria-label="${esc(t("Filter"))}">${TABS.filter(id => count[id]).map(id =>
-    `<button type="button" data-action="tab" data-tab="${id}" class="${id === active ? "active" : ""}" aria-pressed="${id === active}"
-      data-tooltip="${esc(t(`Tab.${id}`))}" aria-label="${esc(t(`Tab.${id}`))}">${TAB_GLYPH[id] ? glyph(TAB_GLYPH[id]) : star()}</button>`
-  ).join("")}</nav>`;
+    `<button type="button" data-action="tab" data-tab="${id}" class="zin-tab${id === active ? " active" : ""}" aria-pressed="${id === active}">${esc(t(`Tab.${id}`))}</button>`
+  ).join("")}
+    <button type="button" class="zin-bar-layout${all ? " active" : ""}" data-action="layout" aria-pressed="${all}"
+      data-tooltip="${esc(all ? t("LayoutGroupsTip") : t("LayoutAllTip"))}"><span class="zin-layout-icon" aria-hidden="true"></span>${esc(all ? t("LayoutGroups") : t("LayoutAll"))}</button>
+  </nav>`;
 }
 
 function activeTab() {
@@ -539,31 +562,46 @@ function barHtml(actor, token) {
   const economy = economyOf(actor);
   const sections = buildSections(actor, economy);
   const tab = activeTab();
-  const show = group => (tab === "all" && group !== "passives") || tab === group;
+  const layout = layoutOf();
+  const showActions = (tab === "all") || (tab === "common");
+  const showSpells = (tab === "all") || (tab === "spells");
+  const showItems = (tab === "all") || (tab === "items");
+  const actions = [...sections.weapons.map(weaponHtml), ...sections.common.map(commonHtml)].join("");
 
-  const body = [
-    show("common") ? groupHtml("common", t("Section.common"), sections.common, commonHtml) : "",
-    show("common") ? groupHtml("attacks", t("Section.attacks"), sections.attacks, e => slotHtml(e)) : "",
-    (tab === "all") ? groupHtml("features", t("Section.features"), sections.features, e => slotHtml(e)) : "",
-    show("spells") ? groupHtml("spells", t("Section.spells"), sections.spells, e => slotHtml(e)) : "",
-    show("items") ? groupHtml("items", t("Section.items"), sections.items, e => slotHtml(e)) : "",
-    show("passives") ? groupHtml("passives", t("Section.passives"), sections.passives, e => slotHtml(e)) : ""
-  ].join("");
+  let body;
+  if ( layout === "all" ) {
+    // Tudo à vista: uma grade só, sem títulos; a barra ganha linhas em vez de rolar.
+    const icons = [
+      showActions ? actions : "",
+      showActions ? sections.features.map(plainHtml).join("") : "",
+      showSpells ? sections.spells.map(plainHtml).join("") : "",
+      showItems ? sections.items.map(plainHtml).join("") : "",
+      (tab === "passives") ? sections.passives.map(plainHtml).join("") : ""
+    ].join("");
+    body = icons ? `<div class="zin-bar-flat">${icons}</div>${showSpells ? ledgerHtml(sections.slots) : ""}` : "";
+  } else {
+    body = [
+      showActions ? groupHtml("common", t("Section.common"), actions) : "",
+      showActions ? groupHtml("features", t("Section.features"), sections.features.map(plainHtml).join("")) : "",
+      showSpells ? spellGroupsHtml(sections.spells, sections.slots) : "",
+      showItems ? groupHtml("items", t("Section.items"), sections.items.map(plainHtml).join("")) : "",
+      (tab === "passives") ? groupHtml("passives", t("Section.passives"), sections.passives.map(plainHtml).join("")) : ""
+    ].join("");
+  }
 
   return `${sigilHtml(actor, token)}
     <div class="zin-bar-plate">
-      ${crestHtml(actor, token, economy)}
+      ${crestHtml(economy)}
       <div class="zin-bar-deck">
-        ${weaponsHtml(sections.weapons)}
         <div class="zin-bar-trayframe">
           <button type="button" class="zin-tray-arrow zin-prev" data-action="scroll" data-dir="-1" aria-label="${esc(t("ScrollBack"))}"></button>
           <div class="zin-bar-tray">${body || `<p class="zin-bar-empty">${esc(t("Empty"))}</p>`}</div>
           <button type="button" class="zin-tray-arrow zin-next" data-action="scroll" data-dir="1" aria-label="${esc(t("ScrollMore"))}"></button>
         </div>
-        ${tabsHtml(tab, sections)}
+        ${tabsHtml(tab, sections, layout)}
       </div>
     </div>
-    ${turnHtml(actor, sections.slots)}`;
+    ${turnHtml(actor, token, economy)}`;
 }
 
 /* -------------------------------------------- */
@@ -589,16 +627,16 @@ function onPointerOver(event) {
   if ( slot?.dataset.cost && ECONOMY_TYPES.includes(slot.dataset.cost) ) element.dataset.hoverCost = slot.dataset.cost;
   else delete element.dataset.hoverCost;
   const key = slot?.dataset.slot;
-  for ( const pillar of element.querySelectorAll(".zin-pillar") ) {
-    // Magia de pacto só no pilar do pacto; as outras em qualquer pilar do nível dela para cima.
-    const fits = !!key && ((key === "pact") ? (pillar.dataset.slot === "pact") : (Number(pillar.dataset.level) >= Number(key)));
-    pillar.classList.toggle("zin-lit-up", fits);
+  for ( const gems of element.querySelectorAll(".zin-slot-gems") ) {
+    // Magia de pacto só nos espaços do pacto; as outras em qualquer espaço do círculo dela para cima.
+    const fits = !!key && ((key === "pact") ? (gems.dataset.slot === "pact") : (Number(gems.dataset.level) >= Number(key)));
+    gems.classList.toggle("zin-lit-up", fits);
   }
 }
 
 function onPointerLeave() {
   delete element?.dataset.hoverCost;
-  for ( const pillar of element?.querySelectorAll(".zin-pillar.zin-lit-up") ?? [] ) pillar.classList.remove("zin-lit-up");
+  for ( const gems of element?.querySelectorAll(".zin-slot-gems.zin-lit-up") ?? [] ) gems.classList.remove("zin-lit-up");
 }
 
 function ensureElement() {
@@ -632,6 +670,7 @@ function viewOf(actor) {
   return {
     actorId: actor.id,
     hp: Math.round(pct * 100) / 100,
+    mv: moveView(actor, state.token, economy).mv,
     eco: Object.fromEntries(ECONOMY_TYPES.map(type => [type, !!economy[type]])),
     turnKey: isMyTurn(actor) ? `${combat.id}.${combat.round}.${combat.turn}` : null
   };
@@ -646,6 +685,13 @@ function animateChanges(el, prev, view) {
       sigil.style.setProperty("--hp", prev.hp);
       sigil.classList.add(view.hp < prev.hp ? "zin-hit" : "zin-healed");
       requestAnimationFrame(() => requestAnimationFrame(() => sigil.style.setProperty("--hp", view.hp)));
+    }
+  }
+  if ( prev.mv !== view.mv ) {
+    const turn = el.querySelector(".zin-bar-turn");
+    if ( turn ) {
+      turn.style.setProperty("--mv", prev.mv);
+      requestAnimationFrame(() => requestAnimationFrame(() => turn.style.setProperty("--mv", view.mv)));
     }
   }
   for ( const type of ECONOMY_TYPES ) {
@@ -675,6 +721,7 @@ function render() {
   const el = ensureElement();
   const scroll = el.querySelector(".zin-bar-tray")?.scrollLeft ?? 0;
   el.dataset.actorId = state.actor.id;
+  el.classList.toggle("zin-layout-all", layoutOf() === "all");
   el.innerHTML = barHtml(state.actor, state.token);
   const tray = el.querySelector(".zin-bar-tray");
   if ( tray ) tray.scrollLeft = scroll;
@@ -727,6 +774,9 @@ async function onClick(event) {
     }
     case "tab":
       localStorage.setItem(TAB_KEY, target.dataset.tab);
+      return render();
+    case "layout":
+      localStorage.setItem(LAYOUT_KEY, layoutOf() === "all" ? "groups" : "all");
       return render();
     case "hp": return togglePopover("hp", target, hpPopover);
     case "checks": return togglePopover("checks", target, checksPopover);

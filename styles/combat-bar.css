@@ -25,6 +25,13 @@
   initial-value: 1;
 }
 
+/* O deslocamento que sobra, também animável: o arco em volta da ampulheta esvazia enquanto o token anda */
+@property --mv {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .zin-combat-bar {
   --zb-abyss: #040D10;
   --zb-ink: #071318;
@@ -40,8 +47,8 @@
   --zb-amber: #E0A13A;
   --zb-blood: #C9453B;
   --zb-astral: #9B7BFF;
-  --zb-slot: 46px;
-  --zb-gap: 4px;
+  --zb-slot: 38px;
+  --zb-gap: 3px;
   --zb-title: var(--dnd5e-font-modesto, "Modesto Condensed"), serif;
 
   position: relative;
@@ -49,7 +56,7 @@
   align-self: flex-start;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) 112px;
+  grid-template-columns: 128px minmax(0, 1fr) 108px;
   align-items: end;
   width: min(1240px, calc(100% - 40px));
   margin: 0 0 6px 8px;
@@ -92,7 +99,6 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-right: -40px;
   padding-bottom: 2px;
   --hp-c: var(--zb-vital);
   transition: --hp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -104,8 +110,8 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 
 .zin-combat-bar .zin-sigil-disc {
   position: relative;
-  width: 136px;
-  height: 136px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--zb-petrol) 60%, var(--zb-abyss) 72%);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 34px rgba(60, 198, 180, 0.16);
@@ -169,10 +175,10 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 .zin-combat-bar .zin-sigil-ac {
   position: absolute;
   z-index: 2;
-  right: -6px;
-  bottom: 10px;
-  width: 36px;
-  height: 40px;
+  right: -7px;
+  bottom: 6px;
+  width: 32px;
+  height: 36px;
   display: grid;
   place-items: center;
 }
@@ -191,25 +197,54 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   position: relative;
   margin-top: -3px;
   font-family: var(--zb-title);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: normal;
   color: var(--zb-ink);
 }
 
-/* Condições em órbita no lado esquerdo do anel */
+/* Condições em volta do lado esquerdo do anel; Concentração e Exaustão vêm primeiro, com o número no canto */
 .zin-combat-bar .zin-sigil-status {
-  --a: calc(152deg + var(--i) * 25deg);
+  --a: calc(152deg + var(--i) * 26deg);
   position: absolute;
   z-index: 2;
-  left: calc(50% + 74px * cos(var(--a)) - 11px);
-  top: calc(50% + 74px * sin(var(--a)) - 11px);
+  left: calc(50% + 67px * cos(var(--a)) - 11px);
+  top: calc(50% + 67px * sin(var(--a)) - 11px);
   width: 22px;
   height: 22px;
+  box-sizing: border-box;
   padding: 2px;
   border: 1px solid var(--zb-gold);
   border-radius: 50%;
   background: radial-gradient(circle, var(--zb-petrol-hi), var(--zb-abyss));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  cursor: help;
+}
+
+.zin-combat-bar .zin-sigil-status img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.zin-combat-bar .zin-sigil-status.zin-st-conc { border-color: #B79BFF; }
+.zin-combat-bar .zin-sigil-status.zin-st-exh { border-color: #E08A7E; }
+
+.zin-combat-bar .zin-sigil-status em {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  min-width: 13px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  color: var(--zb-ink);
+  background: var(--zb-gold-hi);
+  border-radius: 7px;
 }
 
 /* Cartucho da vida, na abertura do arco */
@@ -222,7 +257,7 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   gap: 1px;
   min-width: 78px;
   height: 26px;
-  margin-top: -21px;
+  margin-top: -18px;
   padding: 0 12px;
   border: 1px solid var(--zb-gold);
   border-radius: 13px;
@@ -258,7 +293,7 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 
 /* Nome gravado numa fita */
 .zin-combat-bar .zin-sigil-name {
-  max-width: 150px;
+  max-width: 136px;
   margin-top: 3px;
   padding: 1px 14px 0;
   background: linear-gradient(180deg, var(--zb-gold-hi), var(--zb-gold) 55%, var(--zb-gold-lo));
@@ -285,9 +320,14 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   position: relative;
   z-index: 2;
   min-width: 0;
-  height: 124px;
+  min-height: 124px;
   box-sizing: border-box;
-  padding: 14px 44px 14px 50px;
+  /* Passa por baixo do selo e do disco do turno: os ícones começam logo depois deles */
+  margin: 0 -30px 0 -36px;
+  padding: 12px 40px 12px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background:
     radial-gradient(120% 70% at 50% 0%, rgba(32, 84, 94, 0.45), transparent 70%),
     linear-gradient(180deg, rgba(4, 13, 16, 0.1), rgba(4, 13, 16, 0.55)),
@@ -307,43 +347,26 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   border-image: url("../assets/bar/frame.webp") 96 / 38px / 0 stretch;
 }
 
-/* ---------- Brasão ---------- */
+/* ---------- Brasão: só as pedras do turno, no centro da placa ---------- */
 
-/* Um pouco à esquerda do centro: a direita da placa é da prateleira dos pilares */
 .zin-combat-bar .zin-bar-crest {
   position: absolute;
   z-index: 4;
-  left: calc(50% - 60px);
-  top: -91px;
-  width: 440px;
-  height: 104px;
+  left: 50%;
+  top: -62px;
+  width: 300px;
+  height: 71px;
   transform: translateX(-50%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  justify-content: center;
   box-sizing: border-box;
-  padding-top: 32px;
+  padding-top: 25px;
   background: url("../assets/bar/crest.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.55));
   pointer-events: none;
 }
 
 .zin-combat-bar .zin-bar-crest > * { pointer-events: all; }
-
-/* Placa estreita (janela pequena): brasão menor e mais à esquerda */
-@container zin-plate (max-width: 660px) {
-  .zin-combat-bar .zin-bar-crest {
-    left: calc(50% - 90px);
-    top: -70px;
-    width: 340px;
-    height: 80px;
-    padding-top: 21px;
-    gap: 2px;
-  }
-
-  .zin-combat-bar .zin-bar-gems { gap: 8px; transform: scale(0.86); }
-}
 
 .zin-combat-bar .zin-bar-gems {
   display: flex;
@@ -415,80 +438,14 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   filter: drop-shadow(0 0 7px var(--zb-blood)) drop-shadow(0 0 2px #ff8a80);
 }
 
-.zin-combat-bar .zin-crest-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--zb-mist);
-  white-space: nowrap;
-}
-
-/* Deslocamento: o que falta andar, com a régua esvaziando */
-.zin-combat-bar .zin-crest-move {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 4px;
-}
-
-.zin-combat-bar .zin-crest-move .zin-glyph { font-size: 13px; color: var(--zb-gold); }
-.zin-combat-bar .zin-crest-move b { font-size: 13px; color: var(--zb-parch); }
-
-.zin-combat-bar .zin-move-track {
-  grid-column: 1 / -1;
-  display: block;
-  height: 3px;
-  margin-top: 1px;
-  border-radius: 2px;
-  background: rgba(2, 8, 10, 0.9);
-  box-shadow: inset 0 0 0 1px rgba(51, 92, 97, 0.8);
-  overflow: hidden;
-}
-
-.zin-combat-bar .zin-move-track > i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--zb-gold-lo), var(--zb-gold-hi));
-  transition: width 0.25s ease;
-}
-
-.zin-combat-bar .zin-crest-move.zin-over b { color: #FF9A8F; }
-
-.zin-combat-bar .zin-crest-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.zin-combat-bar .zin-crest-mark .zin-glyph { font-size: 14px; }
-.zin-combat-bar .zin-crest-mark b { font-size: 12px; }
-.zin-combat-bar .zin-mark-conc { color: #C9B3FF; }
-.zin-combat-bar .zin-mark-exh { color: #F0A59A; }
-
-/* ---------- Convés: armas, bandeja, filtros e pilares ---------- */
+/* ---------- Convés: bandeja de ícones e abas ---------- */
 
 .zin-combat-bar .zin-bar-deck {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 100%;
-}
-
-.zin-combat-bar .zin-bar-weapons {
-  flex: none;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--zb-gap);
-  margin: -2px 0;
-  padding: 0 6px;
-  border-radius: 8px;
-  background: radial-gradient(90% 60% at 50% 50%, rgba(201, 168, 76, 0.12), transparent 70%), rgba(2, 8, 10, 0.5);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(124, 101, 40, 0.6);
+  align-items: stretch;
+  gap: 8px;
 }
 
 /* Soquete: o ícone fica encaixado, com o brilho da raridade subindo do fundo (como no inventário do site) */
@@ -551,14 +508,6 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 .zin-combat-bar .zin-slot.zin-slot-weapon {
   border-color: var(--zb-gold-lo);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 0 2px var(--zb-abyss), 0 0 0 3px rgba(201, 168, 76, 0.45);
-}
-
-.zin-combat-bar .zin-slot-blank {
-  display: grid;
-  place-items: center;
-  font-size: 24px;
-  color: rgba(201, 168, 76, 0.2);
-  cursor: default;
 }
 
 /* Ações comuns: glifo dourado gravado no soquete */
@@ -653,7 +602,7 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 
 .zin-combat-bar .zin-bar-tray {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   width: 100%;
   overflow-x: auto;
@@ -718,39 +667,29 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 .zin-combat-bar .zin-bar-group {
   flex: none;
   display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Um traço fino separa os grupos */
+.zin-combat-bar .zin-bar-group + .zin-bar-group {
+  padding-left: 8px;
+  border-left: 1px solid rgba(201, 168, 76, 0.16);
+}
+
+/* Título do grupo; nos círculos de magia, com os Diamantes Astrais que sobram */
+.zin-combat-bar .zin-group-head {
+  display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-/* Marco gravado entre os grupos: um traço dourado com o glifo da categoria no meio */
-.zin-combat-bar .zin-bar-mark {
-  position: relative;
-  flex: none;
-  align-self: stretch;
-  width: 16px;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
+  gap: 4px;
+  height: 14px;
+  font-family: var(--zb-title);
+  font-size: 13px;
+  line-height: 1;
   color: var(--zb-gold);
-  cursor: help;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
 }
-
-.zin-combat-bar .zin-bar-mark::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 50%;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(201, 168, 76, 0.55) 25%, transparent 42%, transparent 58%, rgba(201, 168, 76, 0.55) 75%, transparent);
-}
-
-.zin-combat-bar .zin-bar-mark .zin-glyph {
-  position: relative;
-  filter: drop-shadow(0 1px 1px #000);
-}
-
-.zin-combat-bar .zin-bar-group:first-child .zin-bar-mark::before { display: none; }
 
 .zin-combat-bar .zin-bar-grid {
   display: grid;
@@ -760,6 +699,47 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   gap: var(--zb-gap);
 }
 
+.zin-combat-bar .zin-bar-grid:empty { display: none; }
+
+/* No modo em grupos o título já diz o círculo; o número no canto do ícone sai */
+.zin-combat-bar:not(.zin-layout-all) .zin-slot-level { display: none; }
+
+/* Espaços de magia: um losango por espaço, aceso enquanto sobra */
+.zin-combat-bar .zin-slot-gems {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  border-radius: 4px;
+  cursor: help;
+  transition: box-shadow 0.15s ease;
+}
+
+.zin-combat-bar .zin-slot-gems i {
+  width: 8px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
+  background: #1E1834;
+  box-shadow: inset 0 0 0 1px #4B3E78;
+}
+
+.zin-combat-bar .zin-slot-gems i.zin-lit {
+  background: conic-gradient(from 200deg at 50% 40%, #EFE6FF 0 12%, #8F63F0 0 38%, #5A31B8 0 62%, #B79BFF 0 84%, #7FE0FF 0);
+}
+
+.zin-combat-bar .zin-slot-gems.zin-pact i.zin-lit {
+  background: conic-gradient(from 200deg at 50% 40%, #E6FFF6 0 12%, #2FBFA0 0 38%, #13705E 0 62%, #7CEBD0 0 84%, #C9A84C 0);
+}
+
+/* Passar o mouse numa magia acende os espaços que servem para lançá-la (vermelho se acabaram) */
+.zin-combat-bar .zin-slot-gems.zin-lit-up {
+  box-shadow: 0 0 0 1px var(--zb-astral), 0 0 9px rgba(155, 123, 255, 0.6);
+}
+
+.zin-combat-bar .zin-slot-gems.zin-lit-up.zin-dry {
+  box-shadow: 0 0 0 1px var(--zb-blood), 0 0 8px rgba(201, 69, 59, 0.6);
+}
+
 .zin-combat-bar .zin-bar-empty {
   margin: 0 auto;
   font-family: var(--zb-title);
@@ -767,142 +747,160 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   color: var(--zb-mist);
 }
 
-/* Filtros: coluna de glifos, como as abas de um grimório */
+/* Abas: o nome escrito, em coluna, como o índice de um grimório */
 .zin-combat-bar .zin-bar-tabs {
   flex: none;
-  align-self: stretch;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   padding-left: 8px;
   border-left: 1px solid rgba(201, 168, 76, 0.22);
 }
 
 .zin-combat-bar .zin-bar-tabs button {
-  width: 26px;
-  height: 18px;
-  padding: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 17px;
+  padding: 0 6px;
   border: none;
   border-radius: 3px;
   background: none;
-  font-size: 15px;
-  color: var(--zb-mist);
-  opacity: 0.7;
-}
-
-.zin-combat-bar .zin-bar-tabs button:hover { color: var(--zb-parch); opacity: 1; }
-
-.zin-combat-bar .zin-bar-tabs button.active {
-  color: var(--zb-gold-hi);
-  opacity: 1;
-  border: none;
-  outline: none;
-  background: radial-gradient(circle, rgba(201, 168, 76, 0.28), transparent 70%);
   box-shadow: none;
+  font-size: 11px;
+  text-align: left;
+  color: var(--zb-mist);
+  white-space: nowrap;
 }
 
-/* Pilares de cristal: um por nível de espaço de magia, os Diamantes acesos de baixo para cima */
-/* Prateleira dos pilares: apoiada na moldura da placa, encostada no disco do turno */
-.zin-combat-bar .zin-bar-pillars {
-  position: absolute;
-  z-index: 1;
-  right: 102px;
-  bottom: 119px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  padding: 6px 14px 7px 9px;
-  border: 1px solid rgba(201, 168, 76, 0.55);
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  background:
-    linear-gradient(180deg, rgba(22, 60, 68, 0.75), rgba(4, 13, 16, 0.92)),
-    url("../assets/bar/plate.webp") 0 0 / 384px repeat;
-  box-shadow: inset 0 0 0 2px rgba(4, 13, 16, 0.7), 0 -4px 14px rgba(0, 0, 0, 0.5);
+.zin-combat-bar .zin-bar-tabs button:hover { color: var(--zb-parch); background: rgba(22, 60, 68, 0.6); }
+
+.zin-combat-bar .zin-bar-tabs .zin-tab.active {
+  color: var(--zb-ink);
+  font-weight: 700;
+  background: linear-gradient(180deg, var(--zb-gold-hi), var(--zb-gold));
+  outline: none;
 }
 
-/* Losangos de ouro nos cantos de cima da prateleira */
-.zin-combat-bar .zin-bar-pillars::before,
-.zin-combat-bar .zin-bar-pillars::after {
-  content: "";
-  position: absolute;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  background: linear-gradient(180deg, var(--zb-gold-hi), var(--zb-gold-lo));
-  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+/* Expandir: um botão à parte, embaixo das abas */
+.zin-combat-bar .zin-bar-tabs .zin-bar-layout {
+  margin-top: 4px;
+  border: 1px solid var(--zb-gold-lo);
+  color: var(--zb-gold);
+  background: linear-gradient(180deg, var(--zb-petrol-hi), var(--zb-abyss));
 }
 
-.zin-combat-bar .zin-bar-pillars::before { left: -6px; }
-.zin-combat-bar .zin-bar-pillars::after { right: -6px; }
+.zin-combat-bar .zin-bar-tabs .zin-bar-layout:hover { color: var(--zb-gold-hi); border-color: var(--zb-gold); }
+.zin-combat-bar .zin-bar-tabs .zin-bar-layout.active { color: var(--zb-gold-hi); border-color: var(--zb-gold-hi); }
 
-.zin-combat-bar .zin-pillar {
+/* Ícone de grade 3 por 3 */
+.zin-combat-bar .zin-layout-icon {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 3.5px);
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 2px, transparent 2px 3.5px);
+  mask: repeating-linear-gradient(0deg, #000 0 2px, transparent 2px 3.5px);
+}
+
+/* ---------- Tudo à vista: uma grade só, que ganha linhas em vez de rolar ---------- */
+
+.zin-combat-bar.zin-layout-all { --zb-slot: 36px; }
+
+.zin-combat-bar.zin-layout-all .zin-bar-tray {
+  overflow: visible;
+  align-items: center;
+  gap: 10px;
+}
+
+.zin-combat-bar .zin-bar-flat {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--zb-slot));
+  grid-auto-rows: var(--zb-slot);
+  gap: var(--zb-gap);
+  align-content: center;
+}
+
+/* Tabela dos espaços de magia ao lado dos ícones */
+.zin-combat-bar .zin-bar-ledger {
+  flex: none;
+  align-self: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  cursor: help;
+  gap: 1px;
+  padding: 5px 8px 6px;
+  border-radius: 8px;
+  background: rgba(2, 8, 10, 0.55);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(51, 92, 97, 0.5);
 }
 
-.zin-combat-bar .zin-pillar-shards {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  padding: 3px 2px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(4, 13, 16, 0.2), rgba(4, 13, 16, 0.75));
-  box-shadow: inset 0 0 0 1px rgba(51, 92, 97, 0.55);
-}
-
-.zin-combat-bar .zin-pillar-shards i {
-  width: 10px;
-  height: 12px;
-  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
-  background: #1E1834;
-  box-shadow: inset 0 0 0 1px #4B3E78;
-}
-
-.zin-combat-bar .zin-pillar-shards i.zin-lit {
-  background: conic-gradient(from 200deg at 50% 40%, #EFE6FF 0 12%, #8F63F0 0 38%, #5A31B8 0 62%, #B79BFF 0 84%, #7FE0FF 0);
-}
-
-.zin-combat-bar .zin-pillar.zin-pact .zin-pillar-shards i.zin-lit {
-  background: conic-gradient(from 200deg at 50% 40%, #E6FFF6 0 12%, #2FBFA0 0 38%, #13705E 0 62%, #7CEBD0 0 84%, #C9A84C 0);
-}
-
-.zin-combat-bar .zin-pillar b {
+.zin-combat-bar .zin-ledger-title {
+  margin-bottom: 2px;
   font-family: var(--zb-title);
-  font-size: 13px;
+  font-size: 12px;
+  color: var(--zb-mist);
+}
+
+.zin-combat-bar .zin-ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.zin-combat-bar .zin-ledger-row b {
+  width: 20px;
+  font-family: var(--zb-title);
+  font-size: 12px;
   font-weight: normal;
-  line-height: 1;
   color: var(--zb-gold);
 }
-
-.zin-combat-bar .zin-pillar.zin-dry b { color: #5D6E6C; }
-
-.zin-combat-bar .zin-pillar.zin-lit-up .zin-pillar-shards {
-  box-shadow: inset 0 0 0 1px var(--zb-astral), 0 0 10px rgba(155, 123, 255, 0.55);
-}
-
-.zin-combat-bar .zin-pillar.zin-lit-up b { color: var(--zb-gold-hi); }
-.zin-combat-bar .zin-pillar.zin-lit-up.zin-dry .zin-pillar-shards { box-shadow: inset 0 0 0 1px var(--zb-blood), 0 0 8px rgba(201, 69, 59, 0.6); }
 
 /* ==========================================================================
    Disco do turno
    ========================================================================== */
 
 .zin-combat-bar .zin-bar-turn {
+  --mv-c: #E9C46A;
   position: relative;
   z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-left: -34px;
   padding-bottom: 3px;
+  transition: --mv 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+.zin-combat-bar .zin-bar-turn.zin-move-over { --mv-c: var(--zb-blood); }
+
+/* Cartucho do deslocamento em cima do disco: quanto falta andar, de quanto */
+.zin-combat-bar .zin-turn-move {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  height: 22px;
+  margin-bottom: -11px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--zb-gold);
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--zb-petrol-hi), var(--zb-abyss));
+  box-shadow: inset 0 0 0 2px var(--zb-abyss), 0 3px 8px rgba(0, 0, 0, 0.8);
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.zin-combat-bar .zin-turn-move .zin-glyph { align-self: center; font-size: 12px; color: var(--zb-gold); }
+.zin-combat-bar .zin-turn-move b { font-family: var(--zb-title); font-size: 17px; font-weight: normal; color: var(--zb-parch); }
+.zin-combat-bar .zin-turn-move small { font-size: 11px; color: var(--zb-mist); }
+.zin-combat-bar .zin-move-over .zin-turn-move b { color: #FF9A8F; }
+.zin-combat-bar .zin-move-idle .zin-turn-move b { font-size: 15px; color: var(--zb-mist); }
 
 .zin-combat-bar .zin-bar-end {
   position: relative;
@@ -911,57 +909,91 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
   width: 100px;
   height: 100px;
   padding: 0;
-  display: grid;
-  place-items: center;
   border: none;
   border-radius: 50%;
-  font-size: 42px;
-  color: var(--zb-gold);
-  background: radial-gradient(circle, #1B4A54, var(--zb-abyss) 68%);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle, var(--zb-petrol) 60%, var(--zb-abyss) 72%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.2s ease;
 }
 
-.zin-combat-bar .zin-bar-end::after {
-  content: "";
+/* Deslocamento: arco igual ao da vida, cheio no começo do turno e esvaziando enquanto o token anda */
+.zin-combat-bar .zin-turn-arc {
   position: absolute;
-  inset: -3px;
-  background: url("../assets/bar/medallion.webp") center / contain no-repeat;
-  pointer-events: none;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 225deg,
+    color-mix(in srgb, var(--mv-c) 70%, #fff) 0deg,
+    var(--mv-c) calc(var(--mv) * 135deg),
+    color-mix(in srgb, var(--mv-c) 70%, #000) calc(var(--mv) * 270deg),
+    rgba(2, 8, 10, 0.92) calc(var(--mv) * 270deg) 270deg,
+    transparent 270deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 73%, #000 73.5% 85.5%, transparent 86%);
+  mask: radial-gradient(circle closest-side, transparent 73%, #000 73.5% 85.5%, transparent 86%);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--mv-c) 55%, transparent));
 }
 
-.zin-combat-bar .zin-bar-end .zin-glyph {
+.zin-combat-bar .zin-move-idle .zin-turn-arc { opacity: 0.4; filter: saturate(0.5); }
+
+.zin-combat-bar .zin-turn-face {
+  position: absolute;
+  top: 14.5%;
+  left: 14.5%;
+  width: 71%;
+  height: 71%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 34px;
+  color: var(--zb-gold);
+  background: radial-gradient(circle, #1B4A54, var(--zb-abyss) 75%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.9);
+}
+
+.zin-combat-bar .zin-turn-face .zin-glyph {
   position: relative;
   z-index: 1;
   background-image: linear-gradient(180deg, var(--zb-gold-hi), var(--zb-gold) 50%, var(--zb-gold-lo));
   filter: drop-shadow(0 2px 2px #000);
 }
 
-/* Círculo ritual atrás da ampulheta: só aparece (e gira devagar) na sua vez */
+.zin-combat-bar .zin-turn-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9));
+}
+
+/* Círculo ritual atrás da ampulheta: aparece (e gira devagar) na sua vez */
 .zin-combat-bar .zin-turn-ring {
   position: absolute;
-  inset: 14px;
-  width: calc(100% - 28px);
-  height: calc(100% - 28px);
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
   border: none;
-  opacity: 0.18;
+  opacity: 0.15;
   pointer-events: none;
 }
 
-.zin-combat-bar .zin-bar-end:hover { color: var(--zb-gold-hi); }
+.zin-combat-bar .zin-bar-end:hover .zin-turn-face { color: var(--zb-gold-hi); }
 
 .zin-combat-bar .zin-my-turn .zin-bar-end {
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7), 0 0 26px rgba(240, 207, 122, 0.45);
 }
 
 .zin-combat-bar .zin-my-turn .zin-turn-ring {
-  opacity: 0.85;
+  opacity: 0.8;
   animation: zin-ritual 36s linear infinite;
 }
 
 .zin-combat-bar .zin-bar-end:disabled {
   cursor: default;
-  filter: grayscale(0.65) brightness(0.7);
 }
+
+.zin-combat-bar .zin-bar-end:disabled .zin-turn-face { filter: grayscale(0.65) brightness(0.75); }
 
 @keyframes zin-ritual {
   to { transform: rotate(360deg); }
@@ -997,7 +1029,7 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 .zin-combat-bar .zin-turn-round {
   position: relative;
   z-index: 3;
-  margin-top: -12px;
+  margin-top: -13px;
   padding: 0 9px;
   border: 1px solid var(--zb-gold-lo);
   border-radius: 9px;
@@ -1043,7 +1075,8 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 .zin-combat-bar.zin-turn-start .zin-gem { animation: zin-gem-wake 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .zin-combat-bar.zin-turn-start .zin-gem:nth-child(2) { animation-delay: 0.14s; }
 .zin-combat-bar.zin-turn-start .zin-gem:nth-child(3) { animation-delay: 0.28s; }
-.zin-combat-bar.zin-turn-start .zin-sigil-ring { animation: zin-ring-flare 1.4s ease-out; }
+.zin-combat-bar.zin-turn-start .zin-sigil-ring,
+.zin-combat-bar.zin-turn-start .zin-turn-frame { animation: zin-ring-flare 1.4s ease-out; }
 
 @keyframes zin-gem-wake {
   0% { transform: scale(0.5); filter: brightness(2.4) drop-shadow(0 0 14px var(--glow)); opacity: 0.2; }
@@ -1057,12 +1090,14 @@ body.zin-bar-hide-hotbar #hotbar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zin-combat-bar .zin-bar-sigil { transition: none; }
+  .zin-combat-bar .zin-bar-sigil,
+  .zin-combat-bar .zin-bar-turn { transition: none; }
   .zin-combat-bar .zin-hit .zin-sigil-hpbox,
   .zin-combat-bar .zin-healed .zin-sigil-hpbox,
   .zin-combat-bar .zin-gem.zin-just-used,
   .zin-combat-bar.zin-turn-start .zin-gem,
-  .zin-combat-bar.zin-turn-start .zin-sigil-ring { animation: none; }
+  .zin-combat-bar.zin-turn-start .zin-sigil-ring,
+  .zin-combat-bar.zin-turn-start .zin-turn-frame { animation: none; }
   .zin-combat-bar .zin-my-turn .zin-turn-ring { animation: none; }
   .zin-combat-bar .zin-slot,
   .zin-combat-bar .zin-gem,
