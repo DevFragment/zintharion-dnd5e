@@ -354,7 +354,12 @@
       "LongRest": "Long rest",
       "MovementTip": "Movement this turn: {used} of {max} ({left} left)",
       "MovementDash": "Dash: movement ×{times}",
-      "CommonBonus": "{feature}: spends your Bonus Action while it is free. Shift+click spends your Action."
+      "CommonBonus": "{feature}: spends your Bonus Action while it is free. Shift+click spends your Action.",
+      "Speed": "Speed",
+      "Round": "Round {round}",
+      "OutOfCombat": "Out of combat",
+      "ScrollBack": "Previous icons",
+      "ScrollMore": "More icons"
     },
     "UntestedSystem": "Zintharion: the module was tested on dnd5e {tested} and this world runs {current}. Parts of the sheet or the combat bar may not work until the module is updated.",
     "Party": {

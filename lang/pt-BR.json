@@ -354,7 +354,12 @@
       "LongRest": "Descanso longo",
       "MovementTip": "Deslocamento neste turno: {used} de {max} (faltam {left})",
       "MovementDash": "Investida: deslocamento ×{times}",
-      "CommonBonus": "{feature}: gasta a Ação bônus enquanto ela estiver livre. Shift+clique gasta a Ação."
+      "CommonBonus": "{feature}: gasta a Ação bônus enquanto ela estiver livre. Shift+clique gasta a Ação.",
+      "Speed": "Deslocamento",
+      "Round": "Rodada {round}",
+      "OutOfCombat": "Fora de combate",
+      "ScrollBack": "Ícones anteriores",
+      "ScrollMore": "Mais ícones"
     },
     "UntestedSystem": "Zintharion: o módulo foi testado no dnd5e {tested} e este mundo usa o {current}. Partes da ficha ou da barra de combate podem não funcionar até o módulo ser atualizado.",
     "Party": {
