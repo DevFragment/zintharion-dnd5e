@@ -47,7 +47,11 @@ export function registerSettings() {
     config: false,
     type: Object,
     default: { ranks: DEFAULT_RANK_TABLE.map(r => ({ ...r })) },
-    onChange: () => refreshCharacterSheets()
+    onChange: () => {
+      refreshCharacterSheets();
+      // O site usa a mesma tabela de ranks.
+      sendXpTableToSite({ notify: true });
+    }
   });
 
   // Emblemas encontrados na pasta assets/zintharion/ranks (preenchido pelo GM automaticamente).

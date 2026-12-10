@@ -12,7 +12,7 @@ import { createZintharionCharacterSheet } from "./sheet/character-sheet.mjs";
 import { registerPlutoniumLevelUp, patchPlutoniumCurrency } from "./compat/plutonium.mjs";
 import { patchDnd5eTranslations } from "./compat/i18n-ptbr.mjs";
 import { buildEnvelope, pullActor, pushActor, importSiteCharacter } from "./sync/sync.mjs";
-import { SiteSyncApp } from "./sync/sync-app.mjs";
+import { SiteSyncApp, watchSiteRequests } from "./sync/sync-app.mjs";
 import { addSiteSyncButtons, addPendingBuildBanner } from "./sync/sheet-sync.mjs";
 import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { registerCombatBar } from "./hud/combat-bar.mjs";
@@ -158,6 +158,8 @@ Hooks.once("ready", () => {
   try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
   // Barra de combate no rodapé (com o token selecionado).
   try { registerCombatBar(); } catch (err) { console.warn(`${MODULE_ID} | Barra de combate`, err); }
+  // Avisa quando o site pede Receber/Enviar numa ficha deste usuário.
+  try { watchSiteRequests(); } catch (err) { console.warn(`${MODULE_ID} | Pedidos do site`, err); }
   warnUntestedSystem();
 });
 

@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../constants.mjs";
 import { siteConfig, siteRequest, sitePage } from "./api.mjs";
 import { getXpTable } from "../progression.mjs";
+import { getRankTable } from "../ranks.mjs";
 import { importSiteCharacter, listSiteCharacters, pullActor, pushActor } from "./sync.mjs";
 import { backupInfo, restoreBackup } from "./backup.mjs";
 
@@ -181,15 +182,78 @@ export class SiteSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
 }
 
 /* -------------------------------------------- */
+/*  Avisos de pedidos feitos no site            */
+/* -------------------------------------------- */
+
+const REQUEST_POLL_MS = 5 * 60 * 1000;
+const notifiedRequests = new Set();
+
+/**
+ * Confere no site se alguém pediu "Enviar para o Foundry" ou "Receber do Foundry"
+ * numa ficha deste mundo que o usuário controla, e avisa uma vez por pedido.
+ */
+export async function checkSiteRequests() {
+  if ( !siteConfig().ready ) return;
+  let characters;
+  try {
+    characters = await listSiteCharacters();
+  } catch (err) {
+    console.warn(`${MODULE_ID} | Pedidos do site`, err);
+    return;
+  }
+  const fresh = [];
+  for ( const c of characters ) {
+    const actor = actorForSiteCharacter(c);
+    if ( !actor?.isOwner ) continue;
+    for ( const [flag, kind] of [["pullRequested", "pull"], ["pushRequested", "push"]] ) {
+      const key = `${c.id}:${kind}`;
+      if ( !c[flag] ) {
+        notifiedRequests.delete(key);
+        continue;
+      }
+      if ( notifiedRequests.has(key) ) continue;
+      notifiedRequests.add(key);
+      fresh.push({ name: actor.name, kind });
+    }
+  }
+  if ( !fresh.length ) return;
+  const names = kind => fresh.filter(f => f.kind === kind).map(f => f.name).join(", ");
+  if ( names("pull") ) ui.notifications.info(i18n("NoticePull", { names: names("pull") }), { permanent: true });
+  if ( names("push") ) ui.notifications.info(i18n("NoticePush", { names: names("push") }), { permanent: true });
+  foundry.applications.instances.get(SiteSyncApp.DEFAULT_OPTIONS.id)?.refresh();
+}
+
+/** Confere ao abrir o mundo e depois a cada poucos minutos. */
+export function watchSiteRequests() {
+  checkSiteRequests();
+  setInterval(checkSiteRequests, REQUEST_POLL_MS);
+}
+
+/* -------------------------------------------- */
 /*  Tabela de XP (o Foundry é a referência)     */
 /* -------------------------------------------- */
 
-/** (GM) Manda a tabela de XP do mundo para o site, que passa a usar a mesma. */
+/** Regras do mundo que o site também usa (ranks, limite de exaustão, círculo máximo de magia). */
+function worldRules() {
+  const setting = key => {
+    try { return game.settings.get(MODULE_ID, key); } catch { return null; }
+  };
+  return {
+    ranks: getRankTable().map(({ min, rank, bg, fg }) => ({ min, rank, bg, fg })),
+    exhaustionMax: setting("exhaustionMax"),
+    maxSpellLevel: setting("maxSpellLevel")
+  };
+}
+
+/**
+ * (GM) Manda a tabela de XP e as regras do mundo para o site, que passa a usar as mesmas.
+ * O site sempre segue o Foundry.
+ */
 export async function sendXpTableToSite({ notify=false }={}) {
   if ( !game.user.isGM || !siteConfig().ready ) return false;
   const levels = getXpTable();
   try {
-    await siteRequest("/api/foundry/progression", { method: "POST", body: { levels } });
+    await siteRequest("/api/foundry/progression", { method: "POST", body: { levels, ...worldRules() } });
     if ( notify ) ui.notifications.info(i18n("XpDone", { max: levels.length }));
     return true;
   } catch (err) {
