@@ -5,6 +5,7 @@
         <span><i class="fa-solid fa-box-archive" inert></i> {{ localize "ZINTHARION.Storage.Title" }}: <b>{{ storage }}</b></span>
         <button type="button" data-action="storageAll" data-open="true"><i class="fa-solid fa-lock-open" inert></i> {{ localize "ZINTHARION.Party.StorageOpenAll" }}</button>
         <button type="button" data-action="storageAll" data-open="false"><i class="fa-solid fa-lock" inert></i> {{ localize "ZINTHARION.Party.StorageCloseAll" }}</button>
+        <button type="button" data-action="vouchers"><i class="fa-solid fa-ticket" inert></i> {{ localize "ZINTHARION.Vouchers.Title" }}</button>
     </div>
     <ol class="zin-party-list">
         {{#each rows}}

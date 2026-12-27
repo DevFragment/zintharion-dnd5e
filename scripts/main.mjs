@@ -18,6 +18,7 @@ import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { registerCombatBar } from "./hud/combat-bar.mjs";
 import { PartyApp, addPartyDirectoryButton } from "./hud/party.mjs";
 import { buildSummary } from "./sync/summary.mjs";
+import { registerVouchers, VoucherApp, watchLevels } from "./vouchers.mjs";
 import { registerStorage, setStorageFor, setStorageForAll } from "./storage.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
@@ -100,6 +101,11 @@ Hooks.once("init", () => {
     console.error(`${MODULE_ID} | Não foi possível ativar o inventário guardado`, err);
   }
 
+  // Vouchers de recompensa ao subir de nível, usados com aprovação do Mestre
+  try { registerVouchers(refreshCharacterSheets); } catch (err) {
+    console.error(`${MODULE_ID} | Não foi possível ativar os vouchers`, err);
+  }
+
   // Ficha "Zintharion": cabeçalho largo e abas horizontais. A ficha padrão continua disponível.
   try {
     const ZintharionCharacterSheet = createZintharionCharacterSheet();
@@ -131,6 +137,8 @@ Hooks.once("init", () => {
       envelope: actor => buildEnvelope(actor),
       summary: actor => buildSummary(actor)
     },
+    /** Vouchers de recompensa (Mestre). */
+    vouchers: () => VoucherApp.open(),
     /** Inventário guardado (Mestre), para macros: storage.openAll(), storage.closeAll(), storage.set(ator, true). */
     storage: {
       openAll: () => setStorageForAll(true),
@@ -168,6 +176,8 @@ Hooks.once("ready", () => {
   try { patchPlutoniumCurrency(); } catch (err) { console.warn(`${MODULE_ID} | Plutonium`, err); }
   // Subir de nível: confere o XP e oferece enviar ao site.
   try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
+  // Vouchers: entrega o que os personagens ganharam desde a última vez.
+  try { watchLevels(); } catch (err) { console.warn(`${MODULE_ID} | Vouchers`, err); }
   // Barra de combate no rodapé (com o token selecionado).
   try { registerCombatBar(); } catch (err) { console.warn(`${MODULE_ID} | Barra de combate`, err); }
   warnUntestedSystem();

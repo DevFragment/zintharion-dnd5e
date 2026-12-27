@@ -455,7 +455,7 @@ export function renderStorage(app) {
   const actor = app.actor;
   const tab = app.element?.querySelector('.tab[data-tab="inventory"]');
   if ( !tab || (actor?.type !== "character") ) return;
-  tab.querySelector(".zin-stored")?.remove();
+  tab.querySelector(".zin-stored:not(.zin-vouchers)")?.remove();
 
   const items = storedItems(actor);
   const ids = new Set(items.map(i => i.id));

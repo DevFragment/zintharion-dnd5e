@@ -1,8 +1,9 @@
-import { MODULE_ID, DEFAULT_XP_TABLE, DEFAULT_RANK_TABLE } from "./constants.mjs";
+import { MODULE_ID, DEFAULT_XP_TABLE, DEFAULT_RANK_TABLE, DEFAULT_REWARD_TABLE } from "./constants.mjs";
 import { applyProgression, refreshActorsProgression } from "./progression.mjs";
 import { refreshCharacterSheets } from "./sheet.mjs";
 import { XpTableConfig } from "./apps/xp-table-config.mjs";
 import { RankTableConfig } from "./apps/rank-table-config.mjs";
+import { RewardTableConfig } from "./apps/reward-table-config.mjs";
 import { SiteSyncApp, sendXpTableToSite } from "./sync/sync-app.mjs";
 
 export function registerSettings() {
@@ -27,6 +28,15 @@ export function registerSettings() {
     restricted: true
   });
 
+  game.settings.registerMenu(MODULE_ID, "rewardTableMenu", {
+    name: `${S}.RewardMenu.Name`,
+    label: `${S}.RewardMenu.Label`,
+    hint: `${S}.RewardMenu.Hint`,
+    icon: "fa-solid fa-gift",
+    type: RewardTableConfig,
+    restricted: true
+  });
+
   // Dados das tabelas (editados pelos menus acima)
   game.settings.register(MODULE_ID, "xpTable", {
     scope: "world",
@@ -48,6 +58,13 @@ export function registerSettings() {
     type: Object,
     default: { ranks: DEFAULT_RANK_TABLE.map(r => ({ ...r })) },
     onChange: () => refreshCharacterSheets()
+  });
+
+  game.settings.register(MODULE_ID, "rewardTable", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { rows: DEFAULT_REWARD_TABLE.map(r => ({ ...r })) }
   });
 
   // Emblemas encontrados na pasta assets/zintharion/ranks (preenchido pelo GM automaticamente).

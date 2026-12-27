@@ -5,6 +5,7 @@
  */
 import { MODULE_ID } from "../constants.mjs";
 import { ACCESS_HOOK, isOpenForAll, isStorageOpen, setStorageFor, setStorageForAll } from "../storage.mjs";
+import { VoucherApp } from "../vouchers.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(`ZINTHARION.Party.${key}`, data) : game.i18n.localize(`ZINTHARION.Party.${key}`));
@@ -96,7 +97,8 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
       requestRoll: PartyApp.#onRequestRoll,
       requestRest: PartyApp.#onRequestRest,
       storageAll: PartyApp.#onStorageAll,
-      storageOne: PartyApp.#onStorageOne
+      storageOne: PartyApp.#onStorageOne,
+      vouchers: () => VoucherApp.open()
     }
   };
 

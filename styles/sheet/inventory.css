@@ -483,3 +483,10 @@
 }
 
 .dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-button:is(:hover, :focus-visible) { border-color: var(--zin-gold); }
+
+/* Vouchers de recompensa (scripts/vouchers.mjs): mesma caixa do inventário guardado */
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-vouchers { border-style: solid; }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-vouchers li > i { width: 20px; text-align: center; color: var(--zin-gold); }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-vouchers .zin-stored-name { cursor: default; text-decoration: none; }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-voucher-used { border-top: 1px solid var(--zin-line); color: var(--zin-muted); }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-voucher-used > summary { padding: 5px 10px; font-size: 12px; cursor: pointer; }

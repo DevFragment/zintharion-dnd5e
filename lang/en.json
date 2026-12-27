@@ -84,6 +84,11 @@
       "StorageCloseOnCombat": {
         "Name": "Close stored inventory in combat",
         "Hint": "When a combat starts, closes every character's stored inventory."
+      },
+      "RewardMenu": {
+        "Name": "Level rewards",
+        "Label": "Edit rewards",
+        "Hint": "Sets the vouchers each character earns on level up."
       }
     },
     "Currency": {
@@ -455,6 +460,80 @@
         "denied": "Denied",
         "gone": "The item is no longer stored"
       }
+    },
+    "Vouchers": {
+      "Title": "Vouchers",
+      "PanelTitle": "Reward vouchers",
+      "Level": "level {level}",
+      "Gold": "{amount} GP",
+      "GoldBonus": "{amount} GP (promotion bonus)",
+      "Given": "{name} leveled up and earned:",
+      "GivenByGM": "The GM gave vouchers to {name}:",
+      "HeldXp": "{name} is above the level their XP allows. These vouchers are held until the XP catches up or you release them in the Vouchers panel:",
+      "HeldNew": "{name} is a new sheet built at a high level. Release or cancel these vouchers in the Vouchers panel:",
+      "Use": "Use",
+      "UseTitle": "Use voucher",
+      "Choice": "What you want",
+      "ChoicePlaceholder": "Item name",
+      "Quantity": "Quantity",
+      "DropHint": "Or drop a compendium or world item here",
+      "UseHint": "The GM has to approve. The voucher is only spent after that.",
+      "Send": "Ask the GM",
+      "ChooseFirst": "Write what you want or drop an item.",
+      "BadItem": "Use a physical item from a compendium or the world Items tab, not one from a sheet.",
+      "WorldItem": "World item",
+      "Asked": "Request sent to the GM.",
+      "AlreadyAsked": "This voucher was already requested. Wait for the GM.",
+      "RequestTitle": "Voucher request",
+      "RequestText": "{name} wants to use {voucher} (level {level}).",
+      "Wants": "Choice:",
+      "TextOnly": "No linked item: hand it over yourself after approving.",
+      "Approve": "Approve",
+      "Deny": "Deny",
+      "Request": {
+        "pending": "Waiting for the GM",
+        "approved": "Approved",
+        "denied": "Denied: the voucher is still available",
+        "gone": "This voucher is no longer available"
+      },
+      "Used": "{name} used {voucher} and received {got}.",
+      "Manual": "The GM hands this reward over.",
+      "DeliverError": "Could not deliver. The voucher is available again.",
+      "Status": {
+        "available": "Available",
+        "held": "Held by the GM",
+        "cancelled": "Cancelled",
+        "pending": "Waiting for the GM"
+      },
+      "Got": "Received {got}",
+      "UsedCount": "Used ({count})",
+      "ScrollRule": "any class can use it by paying the casting cost",
+      "OnlyGM": "Only the GM opens this panel.",
+      "PanelEmpty": "No characters in this world yet.",
+      "Top": "rewarded up to level {level}",
+      "NoVouchers": "No vouchers.",
+      "Release": "Release",
+      "ReleaseAll": "Release held",
+      "Cancel": "Cancel",
+      "Restore": "Give back",
+      "RestoreHint": "The voucher becomes available to the player again. What they already received stays on the sheet: remove it by hand if needed.",
+      "Give": "Give voucher",
+      "GiveTitle": "Give voucher to {name}",
+      "GiveLevel": "All from a level",
+      "GiveText": "Single (text)",
+      "GiveGold": "Single (GP)",
+      "NothingToGive": "Nothing to give: they already had that level's vouchers."
+    },
+    "Rewards": {
+      "Title": "Level rewards — Zintharion",
+      "Hint": "Each GP amount and each reward line becomes one voucher. Start a line with \"2x \" to give two. Editing the table does not change vouchers already given.",
+      "Level": "Level",
+      "Gold": "Gold (GP)",
+      "Bonus": "Bonus (GP)",
+      "Items": "Rewards (one per line)",
+      "Add": "Add level",
+      "Saved": "Rewards saved.",
+      "Error": "Levels must be unique, from 1 up, and gold cannot be negative."
     }
   },
   "DND5E.SpellLevel10": "10th Level",

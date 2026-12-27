@@ -6,6 +6,7 @@ import {
   bindDiary, flushDiary, onDiaryAdd, onDiaryCollapse, onDiaryDelete, onDiaryToggle, prepareDiaryContext
 } from "./diary.mjs";
 import { renderStorage } from "../storage.mjs";
+import { renderVouchers } from "../vouchers.mjs";
 
 const T = path => `modules/${MODULE_ID}/templates/sheet/${path}`;
 
@@ -248,6 +249,7 @@ export function createZintharionCharacterSheet() {
       this.element.querySelector(".zin-skills-toggle")?.setAttribute("aria-pressed", String(!railClosed()));
       try { addPlutoniumImportButton(this); } catch (err) { console.warn(`${MODULE_ID} | Plutonium Import`, err); }
       try { renderStorage(this); } catch (err) { console.warn(`${MODULE_ID} | Inventário guardado`, err); }
+      try { renderVouchers(this); } catch (err) { console.warn(`${MODULE_ID} | Vouchers`, err); }
       try {
         enhanceInventory(this);
         markItemUseIcons(this);

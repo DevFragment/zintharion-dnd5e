@@ -84,6 +84,11 @@
       "StorageCloseOnCombat": {
         "Name": "Fechar o inventário guardado no combate",
         "Hint": "Quando um combate começa, fecha o inventário guardado de todos os personagens."
+      },
+      "RewardMenu": {
+        "Name": "Recompensas por nível",
+        "Label": "Editar recompensas",
+        "Hint": "Define os vouchers que cada personagem ganha ao subir de nível."
       }
     },
     "Currency": {
@@ -455,6 +460,80 @@
         "denied": "Recusado",
         "gone": "O item não está mais guardado"
       }
+    },
+    "Vouchers": {
+      "Title": "Vouchers",
+      "PanelTitle": "Vouchers de recompensa",
+      "Level": "nível {level}",
+      "Gold": "{amount} PO",
+      "GoldBonus": "{amount} PO (bônus de promoção)",
+      "Given": "{name} subiu de nível e ganhou:",
+      "GivenByGM": "O mestre deu vouchers para {name}:",
+      "HeldXp": "{name} passou do nível que o XP permite. Estes vouchers ficam retidos até o XP alcançar ou você liberar no painel Vouchers:",
+      "HeldNew": "{name} é uma ficha nova já montada em nível alto. Libere ou cancele estes vouchers no painel Vouchers:",
+      "Use": "Usar",
+      "UseTitle": "Usar voucher",
+      "Choice": "O que você quer",
+      "ChoicePlaceholder": "Nome do item",
+      "Quantity": "Quantidade",
+      "DropHint": "Ou arraste aqui um item do compêndio ou do mundo",
+      "UseHint": "O mestre precisa aprovar. O voucher só é gasto depois disso.",
+      "Send": "Pedir ao mestre",
+      "ChooseFirst": "Escreva o que você quer ou arraste um item.",
+      "BadItem": "Use um item físico do compêndio ou da aba de Itens do mundo, não o de uma ficha.",
+      "WorldItem": "Item do mundo",
+      "Asked": "Pedido enviado ao mestre.",
+      "AlreadyAsked": "Esse voucher já foi pedido. Espere o mestre responder.",
+      "RequestTitle": "Pedido de voucher",
+      "RequestText": "{name} quer usar {voucher} (nível {level}).",
+      "Wants": "Escolha:",
+      "TextOnly": "Sem item ligado: ao aprovar, entregue na mão.",
+      "Approve": "Aprovar",
+      "Deny": "Recusar",
+      "Request": {
+        "pending": "Esperando o mestre",
+        "approved": "Aprovado",
+        "denied": "Recusado: o voucher continua disponível",
+        "gone": "Este voucher não está mais disponível"
+      },
+      "Used": "{name} usou {voucher} e recebeu {got}.",
+      "Manual": "O mestre entrega esta recompensa na mão.",
+      "DeliverError": "Não deu para entregar. O voucher voltou a ficar disponível.",
+      "Status": {
+        "available": "Disponível",
+        "held": "Retido pelo mestre",
+        "cancelled": "Cancelado",
+        "pending": "Esperando o mestre"
+      },
+      "Got": "Recebeu {got}",
+      "UsedCount": "Usados ({count})",
+      "ScrollRule": "qualquer classe usa, pagando o custo de conjuração",
+      "OnlyGM": "Só o mestre abre este painel.",
+      "PanelEmpty": "Nenhum personagem neste mundo ainda.",
+      "Top": "premiado até o nível {level}",
+      "NoVouchers": "Nenhum voucher.",
+      "Release": "Liberar",
+      "ReleaseAll": "Liberar retidos",
+      "Cancel": "Cancelar",
+      "Restore": "Devolver",
+      "RestoreHint": "O voucher volta a ficar disponível para o jogador. O que ele já recebeu continua na ficha: tire na mão se for o caso.",
+      "Give": "Dar voucher",
+      "GiveTitle": "Dar voucher para {name}",
+      "GiveLevel": "Todos de um nível",
+      "GiveText": "Avulso (texto)",
+      "GiveGold": "Avulso (PO)",
+      "NothingToGive": "Nada a dar: ele já teve os vouchers desse nível."
+    },
+    "Rewards": {
+      "Title": "Recompensas por nível — Zintharion",
+      "Hint": "Cada valor em PO e cada linha de recompensa vira um voucher. Escreva \"2x \" na frente para dar dois iguais. Mudar a tabela não altera vouchers já entregues.",
+      "Level": "Nível",
+      "Gold": "Ouro (PO)",
+      "Bonus": "Bônus (PO)",
+      "Items": "Recompensas (uma por linha)",
+      "Add": "Adicionar nível",
+      "Saved": "Recompensas salvas.",
+      "Error": "Os níveis precisam ser diferentes, a partir de 1, e o ouro não pode ser negativo."
     }
   },
   "DND5E.SpellLevel10": "10º Círculo",
