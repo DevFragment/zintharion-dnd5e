@@ -80,6 +80,10 @@
       "CombatBarAutoSelect": {
         "Name": "Barra de combate: selecionar meu token no meu turno",
         "Hint": "Quando chega a vez do seu personagem, o token dele é selecionado e a barra aparece sozinha. Não vale para o Mestre."
+      },
+      "StorageCloseOnCombat": {
+        "Name": "Fechar o inventário guardado no combate",
+        "Hint": "Quando um combate começa, fecha o inventário guardado de todos os personagens."
       }
     },
     "Currency": {
@@ -399,6 +403,57 @@
       "RestFlavor": {
         "short": "O grupo faz um descanso curto. Cada um clica para descansar o seu personagem.",
         "long": "O grupo faz um descanso longo. Cada um clica para descansar o seu personagem."
+      },
+      "StorageAllOpen": "aberto para todos",
+      "StorageSomeOpen": "aberto para {count}",
+      "StorageAllClosed": "fechado para todos",
+      "StorageOpenAll": "Abrir para todos",
+      "StorageCloseAll": "Fechar para todos",
+      "StorageOpenOne": "Abrir o inventário guardado deste personagem",
+      "StorageCloseOne": "Fechar o inventário guardado deste personagem"
+    },
+    "Storage": {
+      "Title": "Inventário guardado",
+      "Open": "Aberto",
+      "ClosedState": "Fechado pelo mestre",
+      "OpenAction": "Abrir",
+      "CloseAction": "Fechar",
+      "Store": "Guardar",
+      "Take": "Pegar",
+      "Ask": "Pedir",
+      "Item": "Item",
+      "Quantity": "Quantidade",
+      "Inside": "em {name}",
+      "Empty": "Nada guardado.",
+      "StoreTitle": "Guardar item",
+      "TakeTitle": "Pegar item guardado",
+      "RequestTitle": "Pedido de item guardado",
+      "StoreHint": "Guardado, o item não pesa, sai de equipado e não pode ser usado. Um recipiente leva o que tem dentro.",
+      "NothingCarried": "Não há nada para guardar.",
+      "Closed": "O inventário guardado está fechado. O mestre precisa abrir.",
+      "CannotUse": "{item} está guardado e não pode ser usado.",
+      "OnlyGM": "Só o mestre abre e fecha o inventário guardado.",
+      "AlreadyOpen": "Já está aberto para todos.",
+      "AlreadyClosed": "Já está fechado para todos.",
+      "OpenedAll": "O mestre abriu o inventário guardado para todos.",
+      "ClosedAll": "O mestre fechou o inventário guardado para todos.",
+      "OpenedOne": "O mestre abriu o inventário guardado de {name}.",
+      "ClosedOne": "O mestre fechou o inventário guardado de {name}.",
+      "CommandHelp": "Use /guardado abrir ou /guardado fechar, com o nome do personagem se for só um.",
+      "NotFound": "Nenhum personagem começa com \"{name}\".",
+      "ManyFound": "Mais de um personagem começa com \"{name}\".",
+      "LogStore": "{name} guardou {qty}x {item}.",
+      "LogTake": "{name} pegou {qty}x {item} do inventário guardado.",
+      "RequestText": "{name} quer pegar {qty}x {item} do inventário guardado.",
+      "Asked": "Pedido enviado ao mestre.",
+      "AlreadyAsked": "Esse item já foi pedido. Espere o mestre responder.",
+      "Approve": "Aprovar",
+      "Deny": "Recusar",
+      "Status": {
+        "pending": "Esperando o mestre",
+        "approved": "Aprovado",
+        "denied": "Recusado",
+        "gone": "O item não está mais guardado"
       }
     }
   },

@@ -80,6 +80,10 @@
       "CombatBarAutoSelect": {
         "Name": "Combat bar: select my token on my turn",
         "Hint": "When your character's turn comes up, its token is selected and the bar shows up on its own. Does not apply to the GM."
+      },
+      "StorageCloseOnCombat": {
+        "Name": "Close stored inventory in combat",
+        "Hint": "When a combat starts, closes every character's stored inventory."
       }
     },
     "Currency": {
@@ -399,6 +403,57 @@
       "RestFlavor": {
         "short": "The party takes a short rest. Each player clicks to rest their character.",
         "long": "The party takes a long rest. Each player clicks to rest their character."
+      },
+      "StorageAllOpen": "open for everyone",
+      "StorageSomeOpen": "open for {count}",
+      "StorageAllClosed": "closed for everyone",
+      "StorageOpenAll": "Open for all",
+      "StorageCloseAll": "Close for all",
+      "StorageOpenOne": "Open this character's stored inventory",
+      "StorageCloseOne": "Close this character's stored inventory"
+    },
+    "Storage": {
+      "Title": "Stored inventory",
+      "Open": "Open",
+      "ClosedState": "Closed by the GM",
+      "OpenAction": "Open",
+      "CloseAction": "Close",
+      "Store": "Store",
+      "Take": "Take",
+      "Ask": "Request",
+      "Item": "Item",
+      "Quantity": "Quantity",
+      "Inside": "in {name}",
+      "Empty": "Nothing stored.",
+      "StoreTitle": "Store item",
+      "TakeTitle": "Take stored item",
+      "RequestTitle": "Stored item request",
+      "StoreHint": "A stored item weighs nothing, is unequipped and cannot be used. A container takes its contents along.",
+      "NothingCarried": "There is nothing to store.",
+      "Closed": "The stored inventory is closed. The GM has to open it.",
+      "CannotUse": "{item} is stored and cannot be used.",
+      "OnlyGM": "Only the GM opens and closes the stored inventory.",
+      "AlreadyOpen": "Already open for everyone.",
+      "AlreadyClosed": "Already closed for everyone.",
+      "OpenedAll": "The GM opened the stored inventory for everyone.",
+      "ClosedAll": "The GM closed the stored inventory for everyone.",
+      "OpenedOne": "The GM opened {name}'s stored inventory.",
+      "ClosedOne": "The GM closed {name}'s stored inventory.",
+      "CommandHelp": "Use /storage open or /storage close, with a character name for just one.",
+      "NotFound": "No character starts with \"{name}\".",
+      "ManyFound": "More than one character starts with \"{name}\".",
+      "LogStore": "{name} stored {qty}x {item}.",
+      "LogTake": "{name} took {qty}x {item} from the stored inventory.",
+      "RequestText": "{name} wants to take {qty}x {item} from the stored inventory.",
+      "Asked": "Request sent to the GM.",
+      "AlreadyAsked": "This item was already requested. Wait for the GM.",
+      "Approve": "Approve",
+      "Deny": "Deny",
+      "Status": {
+        "pending": "Waiting for the GM",
+        "approved": "Approved",
+        "denied": "Denied",
+        "gone": "The item is no longer stored"
       }
     }
   },

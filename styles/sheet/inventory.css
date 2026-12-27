@@ -370,3 +370,116 @@
   text-decoration: underline dotted rgba(217, 178, 76, 0.6);
   text-underline-offset: 3px;
 }
+
+/* ==========================================================================
+   Inventário guardado (scripts/storage.mjs)
+   ========================================================================== */
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-hidden { display: none !important; }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored {
+  flex: none;
+  margin: 0;
+  border: 1px dashed var(--zin-gold);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(10, 26, 36, 0.6);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored.zin-drop {
+  border-style: solid;
+  box-shadow: 0 0 10px rgba(217, 178, 76, 0.5);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  color: var(--zin-gold-light);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored[open] > summary { border-bottom: 1px solid var(--zin-line); }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored > summary::before {
+  content: "\f078";
+  font-family: var(--font-awesome);
+  font-weight: 900;
+  font-size: 11px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored:not([open]) > summary::before { content: "\f054"; }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-title {
+  font-family: var(--dnd5e-font-modesto, serif);
+  font-size: 17px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-state {
+  flex: 1;
+  font-size: 12px;
+  color: var(--zin-muted);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-state.open { color: #7EE0A1; }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored li:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored li > img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--zin-line);
+  border-radius: 4px;
+  object-fit: cover;
+  filter: saturate(0.6);
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-name {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-name:is(:hover, :focus-visible) { text-decoration: underline; }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-name small,
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-qty,
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored > p { color: var(--zin-muted); }
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored > p { margin: 0; padding: 8px 10px; }
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-button {
+  flex: none;
+  width: auto;
+  min-height: 0;
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--zin-line);
+  border-radius: 6px;
+  background: rgba(10, 26, 36, 0.7);
+  color: var(--zin-gold-light);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.zintharion-layout .zin-stored-button:is(:hover, :focus-visible) { border-color: var(--zin-gold); }

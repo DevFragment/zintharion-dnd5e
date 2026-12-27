@@ -237,3 +237,33 @@
 /* Botões na aba de Atores: "Site Zintharion" e "Grupo" dividem a linha */
 .header-actions:has(.zin-party-directory) .zin-site-directory,
 .header-actions .zin-party-directory { flex: 1 1 0; }
+
+/* Inventário guardado: abrir e fechar para todos, e o cadeado de cada personagem */
+.zin-party-storage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--zp-line);
+  background: rgba(7, 19, 24, 0.7);
+}
+.zin-party-storage-bar > span { flex: 1; font-size: 13px; color: var(--zp-muted); }
+.zin-party-storage-bar b { color: var(--zp-gold-hi); }
+.zin-party-storage-bar button { flex: none; width: auto; border-color: var(--zp-line); color: var(--zp-parch); }
+.zin-party-storage-bar button:hover { border-color: var(--zp-gold); }
+.zin-party-storage {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--zp-line);
+  border-radius: 4px;
+  background: var(--zp-ink);
+  color: var(--zp-muted);
+  font-size: 12px;
+}
+.zin-party-storage.open { border-color: #4FB07A; color: #7EE0A1; }
+.zin-party-storage:hover { border-color: var(--zp-gold); }

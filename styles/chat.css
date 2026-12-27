@@ -79,3 +79,18 @@
   padding-top: 6px;
   border-top: 1px dashed rgba(217, 178, 76, 0.4);
 }
+
+/* Inventário guardado: resposta do Mestre ao pedido */
+.zin-chat-card.zin-storage-card header { background: linear-gradient(90deg, #174450, #0F2A36); }
+.zin-chat-card .zin-storage-answer {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 8px;
+  color: #A9C4C0;
+}
+.zin-chat-card .zin-storage-answer button {
+  flex: 1;
+  border: 1px solid #D9B24C;
+  background: #174450;
+  color: #F3D27A;
+}

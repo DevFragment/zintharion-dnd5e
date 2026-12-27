@@ -4,6 +4,7 @@
  * concentração e exaustão, atualizando sozinho. No rodapé, pedir um teste para o grupo no chat.
  */
 import { MODULE_ID } from "../constants.mjs";
+import { ACCESS_HOOK, isOpenForAll, isStorageOpen, setStorageFor, setStorageForAll } from "../storage.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(`ZINTHARION.Party.${key}`, data) : game.i18n.localize(`ZINTHARION.Party.${key}`));
@@ -64,6 +65,7 @@ function rowFor(actor) {
     exhaustion: Number(sys.attributes?.exhaustion) || 0,
     inspiration: !!sys.attributes?.inspiration,
     statuses,
+    storageOpen: isStorageOpen(actor),
     onScene: !!actor.getActiveTokens?.(true)?.length
   };
 }
@@ -92,7 +94,9 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
       openSheet: PartyApp.#onOpenSheet,
       focusToken: PartyApp.#onFocusToken,
       requestRoll: PartyApp.#onRequestRoll,
-      requestRest: PartyApp.#onRequestRest
+      requestRest: PartyApp.#onRequestRest,
+      storageAll: PartyApp.#onStorageAll,
+      storageOne: PartyApp.#onStorageOne
     }
   };
 
@@ -129,7 +133,8 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ["updateActor", on], ["createActor", on], ["deleteActor", on],
       ["createActiveEffect", on], ["updateActiveEffect", on], ["deleteActiveEffect", on],
       ["createItem", on], ["deleteItem", on],
-      ["createToken", () => this.#schedule()], ["deleteToken", () => this.#schedule()], ["canvasReady", () => this.#schedule()]
+      ["createToken", () => this.#schedule()], ["deleteToken", () => this.#schedule()], ["canvasReady", () => this.#schedule()],
+      [ACCESS_HOOK, () => this.#schedule()]
     ].map(([hook, fn]) => [hook, Hooks.on(hook, fn)]);
   }
 
@@ -144,6 +149,8 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const { actors, fallback } = partyActors();
     context.rows = actors.map(rowFor);
     context.fallback = fallback;
+    const open = context.rows.filter(r => r.storageOpen).length;
+    context.storage = isOpenForAll() ? t("StorageAllOpen") : open ? t("StorageSomeOpen", { count: open }) : t("StorageAllClosed");
     context.choices = rollChoices();
     context.last = this._lastRequest ?? { roll: "skill:prc", dc: "" };
     context.glyphs = Object.fromEntries(["hp", "shield", "spells", "exhaustion", "skills"].map(n => [n, glyphUrl(n)]));
@@ -164,6 +171,16 @@ export class PartyApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #actor(target) {
     return game.actors.get(target.closest("[data-actor-id]")?.dataset.actorId) ?? null;
+  }
+
+  /** Inventário guardado: abre ou fecha para o grupo inteiro. */
+  static #onStorageAll(_event, target) {
+    return setStorageForAll(target.dataset.open === "true");
+  }
+
+  static #onStorageOne(_event, target) {
+    const actor = PartyApp.#actor(target);
+    return actor ? setStorageFor(actor, !isStorageOpen(actor)) : null;
   }
 
   static #onOpenSheet(_event, target) {

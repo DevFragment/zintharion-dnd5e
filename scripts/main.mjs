@@ -18,6 +18,7 @@ import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { registerCombatBar } from "./hud/combat-bar.mjs";
 import { PartyApp, addPartyDirectoryButton } from "./hud/party.mjs";
 import { buildSummary } from "./sync/summary.mjs";
+import { registerStorage, setStorageFor, setStorageForAll } from "./storage.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
 /** Versão do dnd5e em que o módulo foi testado (a mesma do module.json). */
@@ -94,6 +95,11 @@ Hooks.once("init", () => {
     console.error(`${MODULE_ID} | Não foi possível ativar a Concentração Expandida`, err);
   }
 
+  // Inventário guardado (itens que o personagem não carrega), liberado pelo Mestre
+  try { registerStorage(refreshCharacterSheets); } catch (err) {
+    console.error(`${MODULE_ID} | Não foi possível ativar o inventário guardado`, err);
+  }
+
   // Ficha "Zintharion": cabeçalho largo e abas horizontais. A ficha padrão continua disponível.
   try {
     const ZintharionCharacterSheet = createZintharionCharacterSheet();
@@ -124,6 +130,12 @@ Hooks.once("init", () => {
       /** O que seria enviado ao site (para inspecionar/depurar). */
       envelope: actor => buildEnvelope(actor),
       summary: actor => buildSummary(actor)
+    },
+    /** Inventário guardado (Mestre), para macros: storage.openAll(), storage.closeAll(), storage.set(ator, true). */
+    storage: {
+      openAll: () => setStorageForAll(true),
+      closeAll: () => setStorageForAll(false),
+      set: (actor, open) => setStorageFor(actor, open)
     },
     /** Painel "Grupo" (Mestre). */
     party: () => PartyApp.open()

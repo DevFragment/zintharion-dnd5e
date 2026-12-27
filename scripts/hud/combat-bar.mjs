@@ -13,6 +13,7 @@
  */
 import { MODULE_ID } from "../constants.mjs";
 import { getDcModifier, isExpandedConcentration } from "../concentration.mjs";
+import { isStored } from "../storage.mjs";
 import { fitBar, watchBarFit } from "./bar-fit.mjs";
 
 const BAR_ID = "zin-combat-bar";
@@ -294,12 +295,12 @@ function buildSections(actor, economy) {
   const usable = item => activitiesOf(item).length > 0;
   const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang);
 
-  const weapons = actor.items.filter(i => (i.type === "weapon") && usable(i)
+  const weapons = actor.items.filter(i => (i.type === "weapon") && usable(i) && !isStored(i)
     && ((actor.type === "npc") || i.system.equipped)).sort(byName);
   const spells = actor.items.filter(i => (i.type === "spell") && usable(i) && spellReady(i))
     .sort((a, b) => ((a.system.level || 0) - (b.system.level || 0)) || byName(a, b));
   const features = actor.items.filter(i => (i.type === "feat") && usable(i)).sort(byName);
-  const items = actor.items.filter(i => (i.type === "consumable") && usable(i)
+  const items = actor.items.filter(i => (i.type === "consumable") && usable(i) && !isStored(i)
     && ((Number(i.system.quantity) || 0) > 0)).sort(byName);
   const passives = actor.items.filter(i => (i.type === "feat") && !usable(i)).sort(byName);
 
