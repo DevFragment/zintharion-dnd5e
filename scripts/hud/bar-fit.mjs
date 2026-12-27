@@ -11,6 +11,8 @@ const MIN_WIDTH = 560;
 const GAP = 14;
 /** Faixa do rodapé que a barra ocupa (placa e brasão), fixa para a medida não depender da própria largura. */
 const BAND = 190;
+/** Quanto a barra pode subir, em relação à altura da tela. Mais que isso ela pararia no meio do mapa. */
+const MAX_LIFT = 0.35;
 
 const isLog = el => el.matches(".chat-log, #chat-log, ol");
 
@@ -20,13 +22,33 @@ function visibleRect(el) {
   return (rect.width > 1) && (rect.height > 1) ? rect : null;
 }
 
+/** O chat está na barra lateral aberta ou numa janela própria: nada dele flutua sobre o rodapé. */
+function chatDocked() {
+  if ( ui.chat?.popout?.rendered ) return true;
+  return !!ui.sidebar?.expanded && (ui.sidebar.tabGroups?.primary === "chat");
+}
+
+/** Partes do campo de mensagem que a pessoa vê e usa. */
+const WIDGETS = "button, input, select, textarea, prose-mirror, [contenteditable='true'], #chat-message";
+
+/** Retângulo do que dá para usar dentro do elemento. Moldura vazia ou transparente de outro módulo não conta. */
+function widgetsRect(el) {
+  const rects = [el, ...el.querySelectorAll(WIDGETS)].filter(e => e.matches(WIDGETS)).map(visibleRect).filter(Boolean);
+  if ( !rects.length ) return null;
+  return {
+    left: Math.min(...rects.map(r => r.left)), right: Math.max(...rects.map(r => r.right)),
+    top: Math.min(...rects.map(r => r.top)), bottom: Math.max(...rects.map(r => r.bottom))
+  };
+}
+
 /** O que está flutuando no chat: o campo com os botões, e os cartões (a lista vazia não conta). */
 function chatRects() {
   const controls = [];
   const cards = [];
+  if ( chatDocked() ) return { controls, cards };
   for ( const child of document.getElementById("chat-notifications")?.children ?? [] ) {
     if ( isLog(child) ) cards.push(...Array.from(child.children, visibleRect));
-    else controls.push(visibleRect(child));
+    else controls.push(widgetsRect(child));
   }
   return { controls: controls.filter(Boolean), cards: cards.filter(Boolean) };
 }
@@ -60,8 +82,9 @@ export function fitBar(bar) {
       const fields = controls.filter(inBand);
       if ( fields.length ) {
         const height = Math.ceil((bottom - Math.min(...fields.map(r => r.top))) / scale) + GAP;
-        // Um campo muito alto empurraria a barra para o meio da tela.
-        lift = Math.max(0, Math.min(height, Math.round(window.innerHeight / scale * 0.4)));
+        // Campo alto demais: a barra fica no rodapé, na menor largura.
+        if ( height <= (window.innerHeight / scale * MAX_LIFT) ) lift = Math.max(0, height);
+        else room = Math.max(beside, MIN_WIDTH);
       }
     }
   }
@@ -110,6 +133,6 @@ export function watchBarFit(getBar, onChange) {
 
   window.addEventListener("resize", schedule);
   document.getElementById("sidebar")?.addEventListener("transitionend", schedule);
-  for ( const hook of ["collapseSidebar", "changeSidebarTab", "renderChatLog", "renderSidebar", "clientSettingChanged"] ) Hooks.on(hook, schedule);
+  for ( const hook of ["collapseSidebar", "changeSidebarTab", "renderChatLog", "renderSidebar", "renderChatInput", "clientSettingChanged"] ) Hooks.on(hook, schedule);
   return schedule;
 }
