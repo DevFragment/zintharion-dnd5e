@@ -274,7 +274,8 @@
 .zin-voucher-actor header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--zp-line); }
 .zin-voucher-actor header b { color: var(--zp-gold-hi); font-size: 15px; }
 .zin-voucher-actor header small { flex: 1; color: var(--zp-muted); }
-.zin-voucher-actor button { flex: none; width: auto; min-height: 0; height: 24px; margin: 0; padding: 0 8px; font-size: 12px; border-color: var(--zp-line); color: var(--zp-parch); }
+.zin-voucher-actor button { flex: none; width: auto; min-height: 0; height: 24px; margin: 0; padding: 0 8px; font-size: 12px; border: 1px solid var(--zp-line); border-radius: 4px; background: var(--zp-ink); color: var(--zp-parch); }
+.zin-voucher-actor button:hover { border-color: var(--zp-gold); }
 .zin-voucher-actor ol { list-style: none; margin: 0; padding: 0; }
 .zin-voucher-actor li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 10px; }
 .zin-voucher-actor li:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
