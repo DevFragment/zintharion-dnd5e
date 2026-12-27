@@ -13,6 +13,7 @@
  */
 import { MODULE_ID } from "../constants.mjs";
 import { getDcModifier, isExpandedConcentration } from "../concentration.mjs";
+import { fitBar, watchBarFit } from "./bar-fit.mjs";
 
 const BAR_ID = "zin-combat-bar";
 const ECONOMY_FLAG = "economy";
@@ -608,6 +609,9 @@ function barHtml(actor, token) {
 /*  Desenho                                      */
 /* -------------------------------------------- */
 
+/** Agenda uma nova medida do espaço livre ao lado do chat (definida ao registrar a barra). */
+let scheduleFit = null;
+
 /** Setas e esmaecimento nas pontas da bandeja quando há ícones escondidos para o lado. */
 function updateTray() {
   const tray = element?.querySelector(".zin-bar-tray");
@@ -724,6 +728,9 @@ function render() {
   el.classList.toggle("zin-layout-all", layoutOf() === "all");
   el.innerHTML = barHtml(state.actor, state.token);
   const tray = el.querySelector(".zin-bar-tray");
+  // Ajusta ao espaço que o chat deixa antes de repor a rolagem, que depende da largura.
+  fitBar(el);
+  scheduleFit?.();
   if ( tray ) tray.scrollLeft = scroll;
   updateTray();
   const view = viewOf(state.actor);
@@ -952,6 +959,12 @@ export function registerCombatBar() {
   document.addEventListener("pointerdown", event => {
     if ( popover && !element?.contains(event.target) ) closePopover();
   }, true);
+
+  // O chat abriu, fechou ou mudou de tamanho: a barra ocupa só o espaço que sobra.
+  scheduleFit = watchBarFit(() => element, () => {
+    closePopover();
+    updateTray();
+  });
 
   refreshCombatBar();
 }

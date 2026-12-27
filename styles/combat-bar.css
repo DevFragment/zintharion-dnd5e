@@ -58,8 +58,9 @@
   display: grid;
   grid-template-columns: 128px minmax(0, 1fr) 108px;
   align-items: end;
-  width: min(1240px, calc(100% - 40px));
-  margin: 0 0 6px 8px;
+  /* --zb-room e --zb-lift vêm do bar-fit.mjs: a largura livre ao lado do chat, ou quanto subir quando ela é pouca */
+  width: min(1240px, calc(100% - 40px), var(--zb-room, 100%));
+  margin: 0 0 calc(6px + var(--zb-lift, 0px)) 8px;
   color: var(--zb-parch);
   font-family: "Signika", sans-serif;
   font-size: 13px;
