@@ -35,6 +35,17 @@ const parentOf = item => {
   return id ? (item.actor?.items.get(id) ?? null) : null;
 };
 
+/**
+ * O mesmo que isStored, para usar dentro dos cálculos do sistema: um erro aqui deixaria o personagem
+ * sem os dados derivados, e a ficha não abriria.
+ */
+function safeStored(item) {
+  try { return isStored(item); } catch (err) {
+    console.warn(`${MODULE_ID} | Inventário guardado`, err);
+    return false;
+  }
+}
+
 /** O item está guardado, ele mesmo ou dentro de um recipiente guardado. */
 export function isStored(item) {
   const seen = new Set();
@@ -105,6 +116,18 @@ export async function setStorageFor(actor, open) {
   await card({ title: t("Title"), body: esc(t(open ? "OpenedOne" : "ClosedOne", { name: actor.name })) });
 }
 
+/**
+ * Resgate: devolve tudo o que está guardado ao inventário normal, sem precisar abrir a ficha.
+ * Quem estava dentro de um recipiente continua dentro dele.
+ */
+export async function recoverStorage(actor) {
+  if ( !game.user.isGM ) return void ui.notifications.warn(t("OnlyGM"));
+  const marked = actor.items.filter(i => i.flags?.[MODULE_ID]?.[FLAG]);
+  if ( !marked.length ) return void ui.notifications.info(t("NothingToRecover", { name: actor.name }));
+  await actor.updateEmbeddedDocuments("Item", marked.map(i => ({ _id: i.id, [`flags.${MODULE_ID}.${FLAG}`]: null })), { zinStorage: true });
+  await card({ title: t("Title"), body: esc(t("Recovered", { name: actor.name, count: marked.length })) });
+}
+
 const COMMAND = /^\/(guardado|storage)\b\s*(\S*)\s*(.*)$/i;
 
 /** /guardado (alterna para todos), /guardado abrir|fechar [nome do personagem]. */
@@ -115,16 +138,17 @@ function onChatCommand(_log, message) {
   const [, , verb, rest] = match;
   const fail = err => console.error(`${MODULE_ID} | Inventário guardado`, err);
   const word = verb.toLowerCase();
-  const open = ["abrir", "liberar", "open"].includes(word) ? true
-    : ["fechar", "bloquear", "close"].includes(word) ? false
+  const recover = ["recuperar", "recover"].includes(word);
+  const open = ["abrir", "liberar", "destrancar", "open"].includes(word) ? true
+    : ["fechar", "bloquear", "trancar", "close"].includes(word) ? false
     : (word ? null : !access().all);
   if ( !game.user.isGM ) ui.notifications.warn(t("OnlyGM"));
-  else if ( open === null ) ui.notifications.warn(t("CommandHelp"));
+  else if ( (open === null) && !recover || (recover && !rest.trim()) ) ui.notifications.warn(t("CommandHelp"));
   else if ( rest.trim() ) {
     const name = rest.trim().toLowerCase();
     const found = game.actors.filter(a => (a.type === "character") && a.name.toLowerCase().startsWith(name));
     if ( found.length !== 1 ) ui.notifications.warn(t(found.length ? "ManyFound" : "NotFound", { name: rest.trim() }));
-    else setStorageFor(found[0], open).catch(fail);
+    else (recover ? recoverStorage(found[0]) : setStorageFor(found[0], open)).catch(fail);
   }
   else setStorageForAll(open).catch(fail);
   return false;
@@ -428,15 +452,19 @@ function patchSystem() {
   const missing = [];
   for ( const type of PHYSICAL_TYPES ) {
     const ok = wrapMethod(`CONFIG.Item.dataModels.${type}.prototype.totalWeightIn`, CONFIG.Item.dataModels[type]?.prototype,
-      "totalWeightIn", function(wrapped, ...args) { return isStored(this.parent) ? 0 : wrapped(...args); });
+      "totalWeightIn", function(wrapped, ...args) {
+        // Chama o original sempre: o libWrapper desliga quem pula essa chamada.
+        const weight = wrapped(...args);
+        return safeStored(this.parent) ? 0 : weight;
+      });
     if ( !ok ) missing.push(`${type}.totalWeightIn`);
   }
   if ( !wrapGetter(CONFIG.Item.documentClass.prototype, "areEffectsSuppressed", function(value) {
-    return value || isStored(this);
+    return value || safeStored(this);
   }) ) missing.push("areEffectsSuppressed");
   if ( !wrapGetter(CONFIG.Item.dataModels.weapon?.prototype, "ammunitionOptions", function(value) {
     if ( !Array.isArray(value) ) return value;
-    return value.filter(o => !isStored(o.item ?? this.parent?.actor?.items.get(o.value)));
+    return value.filter(o => !safeStored(o.item ?? this.parent?.actor?.items.get(o.value)));
   }) ) missing.push("weapon.ammunitionOptions");
   if ( missing.length ) console.warn(`${MODULE_ID} | Inventário guardado: o dnd5e mudou e faltou ajustar`, missing);
 }
@@ -444,6 +472,9 @@ function patchSystem() {
 /* -------------------------------------------- */
 /*  Ficha                                       */
 /* -------------------------------------------- */
+
+/** Recipientes guardados que a pessoa deixou abertos na lista (até recarregar a página). */
+const openContainers = new Set();
 
 const closedKey = actor => `${MODULE_ID}.storageCollapsed.${actor.uuid}`;
 
@@ -469,24 +500,29 @@ export function renderStorage(app) {
   const box = document.createElement("details");
   box.className = "zin-stored";
   box.open = localStorage.getItem(closedKey(actor)) !== "1";
-  box.addEventListener("toggle", () => {
-    try { localStorage.setItem(closedKey(actor), box.open ? "0" : "1"); } catch { /* armazenamento indisponível */ }
-  });
 
   const editable = actor.isOwner;
   const button = (action, icon, label, extra = "") =>
     `<button type="button" class="zin-stored-button always-interactive" data-zin-storage="${action}" ${extra}><i class="fas ${icon}" inert></i> ${esc(label)}</button>`;
-  const rows = items.map(item => {
-    const parent = parentOf(item);
+  // O que está dentro de um recipiente guardado aparece recolhido embaixo dele, e não solto na lista.
+  const childrenOf = parent => items.filter(i => parentOf(i) === parent);
+  const rowHtml = (item, seen = new Set()) => {
+    if ( seen.has(item.id) ) return "";
+    const inside = item.type === "container" ? childrenOf(item) : [];
+    const path = new Set(seen).add(item.id);
     return `<li data-zin-item="${item.id}">
       <img src="${esc(item.img)}" alt="">
-      <button type="button" class="zin-stored-name always-interactive" data-zin-storage="sheet">${esc(item.name)}${parent ? ` <small>${esc(t("Inside", { name: parent.name }))}</small>` : ""}</button>
+      <button type="button" class="zin-stored-name always-interactive" data-zin-storage="sheet">${esc(item.name)}</button>
       <span class="zin-stored-qty">×${qtyOf(item)}</span>
       ${editable ? button("take", canMove(actor) ? "fa-hand" : "fa-comment-dots", t(canMove(actor) ? "Take" : "Ask")) : ""}
+      ${inside.length ? `<details class="zin-stored-content" data-container="${item.id}" ${openContainers.has(item.uuid) ? "open" : ""}>
+        <summary>${esc(t("Contents", { count: inside.length }))}</summary><ol>${inside.map(i => rowHtml(i, path)).join("")}</ol></details>` : ""}
     </li>`;
-  }).join("");
+  };
+  const top = items.filter(i => !items.includes(parentOf(i)));
+  const rows = top.map(i => rowHtml(i)).join("");
   box.innerHTML = `<summary>
-      <span class="zin-stored-title">${esc(t("Title"))}</span><span class="zin-count">${items.length}</span>
+      <span class="zin-stored-title">${esc(t("Title"))}</span><span class="zin-count">${top.length}</span>
       <span class="zin-stored-state ${open ? "open" : "closed"}"><i class="fas ${open ? "fa-lock-open" : "fa-lock"}" inert></i> ${esc(t(open ? "Open" : "ClosedState"))}</span>
       ${game.user.isGM ? button("toggle", open ? "fa-lock" : "fa-lock-open", t(open ? "CloseAction" : "OpenAction")) : ""}
       ${editable && canMove(actor) ? button("store", "fa-box-archive", t("Store")) : ""}
@@ -495,7 +531,18 @@ export function renderStorage(app) {
 
   box.addEventListener("click", event => {
     const target = event.target.closest("[data-zin-storage]");
-    if ( !target ) return;
+    if ( !target ) {
+      // Abrir ou recolher a seção ou um recipiente: lembra a escolha para o próximo desenho da ficha.
+      const details = event.target.closest("summary")?.parentElement;
+      if ( details === box ) {
+        try { localStorage.setItem(closedKey(actor), box.open ? "1" : "0"); } catch { /* armazenamento indisponível */ }
+      } else if ( details?.dataset.container ) {
+        const uuid = actor.items.get(details.dataset.container)?.uuid;
+        if ( details.open ) openContainers.delete(uuid);
+        else openContainers.add(uuid);
+      }
+      return;
+    }
     // Dentro do título, o clique também abriria ou fecharia a seção.
     event.preventDefault();
     event.stopPropagation();

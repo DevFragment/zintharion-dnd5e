@@ -419,16 +419,15 @@
     },
     "Storage": {
       "Title": "Stored inventory",
-      "Open": "Open",
-      "ClosedState": "Closed by the GM",
-      "OpenAction": "Open",
-      "CloseAction": "Close",
+      "Open": "Unlocked for the player",
+      "ClosedState": "Locked by the GM",
+      "OpenAction": "Unlock",
+      "CloseAction": "Lock",
       "Store": "Store",
       "Take": "Take",
       "Ask": "Request",
       "Item": "Item",
       "Quantity": "Quantity",
-      "Inside": "in {name}",
       "Empty": "Nothing stored.",
       "StoreTitle": "Store item",
       "TakeTitle": "Take stored item",
@@ -444,7 +443,7 @@
       "ClosedAll": "The GM closed the stored inventory for everyone.",
       "OpenedOne": "The GM opened {name}'s stored inventory.",
       "ClosedOne": "The GM closed {name}'s stored inventory.",
-      "CommandHelp": "Use /storage open or /storage close, with a character name for just one.",
+      "CommandHelp": "Use /storage open or /storage close, with a character name for just one. /storage recover and a name puts everything back in the inventory.",
       "NotFound": "No character starts with \"{name}\".",
       "ManyFound": "More than one character starts with \"{name}\".",
       "LogStore": "{name} stored {qty}x {item}.",
@@ -459,7 +458,10 @@
         "approved": "Approved",
         "denied": "Denied",
         "gone": "The item is no longer stored"
-      }
+      },
+      "Contents": "See what's inside ({count})",
+      "NothingToRecover": "{name} has nothing stored.",
+      "Recovered": "The GM moved everything {name} had stored back to the inventory ({count})."
     },
     "Vouchers": {
       "Title": "Vouchers",
