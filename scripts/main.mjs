@@ -10,6 +10,7 @@ import { getRank, getRankTable, registerRankHooks, syncRankFlag, detectRankEmble
 import { decorateCharacterSheet, refreshCharacterSheets } from "./sheet.mjs";
 import { createZintharionCharacterSheet } from "./sheet/character-sheet.mjs";
 import { registerPlutoniumLevelUp, patchPlutoniumCurrency } from "./compat/plutonium.mjs";
+import { patchPlutoniumSkills } from "./compat/plutonium-skills.mjs";
 import { patchDnd5eTranslations } from "./compat/i18n-ptbr.mjs";
 import { buildEnvelope, pullActor, pushActor, importSiteCharacter } from "./sync/sync.mjs";
 import { SiteSyncApp, watchSiteRequests } from "./sync/sync-app.mjs";
@@ -18,6 +19,9 @@ import { registerLevelUpHooks } from "./sync/levelup.mjs";
 import { registerCombatBar } from "./hud/combat-bar.mjs";
 import { PartyApp, addPartyDirectoryButton } from "./hud/party.mjs";
 import { buildSummary } from "./sync/summary.mjs";
+import { registerSkills, patchSkillDefaults } from "./skills.mjs";
+import { registerVouchers, VoucherApp, watchLevels } from "./vouchers.mjs";
+import { registerStorage, setStorageFor, setStorageForAll } from "./storage.mjs";
 import { registerConcentration, triggerArcaneExplosion } from "./concentration.mjs";
 
 /** Versão do dnd5e em que o módulo foi testado (a mesma do module.json). */
@@ -63,6 +67,11 @@ Hooks.once("init", () => {
     ...CONFIG.DND5E.currencies
   };
 
+  // Perícias de Zintharion (Tecnologia, Culinária, Liderança...)
+  try { registerSkills(); } catch (err) {
+    console.error(`${MODULE_ID} | Não foi possível registrar as perícias`, err);
+  }
+
   // Exaustão: novo máximo, ícones numerados até 20 e morte só no último nível.
   const exhaustion = CONFIG.DND5E.conditionTypes?.exhaustion;
   if ( exhaustion ) {
@@ -92,6 +101,16 @@ Hooks.once("init", () => {
   // Concentração Expandida + Explosão Arcana
   try { registerConcentration(); } catch (err) {
     console.error(`${MODULE_ID} | Não foi possível ativar a Concentração Expandida`, err);
+  }
+
+  // Inventário guardado (itens que o personagem não carrega), liberado pelo Mestre
+  try { registerStorage(refreshCharacterSheets); } catch (err) {
+    console.error(`${MODULE_ID} | Não foi possível ativar o inventário guardado`, err);
+  }
+
+  // Vouchers de recompensa ao subir de nível, usados com aprovação do Mestre
+  try { registerVouchers(refreshCharacterSheets); } catch (err) {
+    console.error(`${MODULE_ID} | Não foi possível ativar os vouchers`, err);
   }
 
   // Ficha "Zintharion": cabeçalho largo e abas horizontais. A ficha padrão continua disponível.
@@ -125,6 +144,14 @@ Hooks.once("init", () => {
       envelope: actor => buildEnvelope(actor),
       summary: actor => buildSummary(actor)
     },
+    /** Vouchers de recompensa (Mestre). */
+    vouchers: () => VoucherApp.open(),
+    /** Inventário guardado (Mestre), para macros: storage.openAll(), storage.closeAll(), storage.set(ator, true). */
+    storage: {
+      openAll: () => setStorageForAll(true),
+      closeAll: () => setStorageForAll(false),
+      set: (actor, open) => setStorageFor(actor, open)
+    },
     /** Painel "Grupo" (Mestre). */
     party: () => PartyApp.open()
   };
@@ -144,6 +171,11 @@ Hooks.once("i18nInit", () => {
   }
 });
 
+Hooks.once("setup", () => {
+  if ( game.system.id !== "dnd5e" ) return;
+  try { patchSkillDefaults(); } catch (err) { console.error(`${MODULE_ID} | Atributo padrão das perícias`, err); }
+});
+
 Hooks.once("ready", () => {
   if ( game.system.id !== "dnd5e" ) return;
   // Garante a tabela certa mesmo se outro módulo mexer depois do init.
@@ -154,8 +186,12 @@ Hooks.once("ready", () => {
   if ( game.user.isGM ) detectRankEmblems().catch(err => console.warn(`${MODULE_ID} | Emblemas`, err));
   // Plutonium: Diamante Astral conta como dinheiro na Loja de Equipamentos.
   try { patchPlutoniumCurrency(); } catch (err) { console.warn(`${MODULE_ID} | Plutonium`, err); }
+  // Plutonium: perícias de Zintharion nas escolhas do importador.
+  patchPlutoniumSkills().catch(err => console.warn(`${MODULE_ID} | Plutonium: perícias`, err));
   // Subir de nível: confere o XP e oferece enviar ao site.
   try { registerLevelUpHooks(); } catch (err) { console.warn(`${MODULE_ID} | Subir de nível`, err); }
+  // Vouchers: entrega o que os personagens ganharam desde a última vez.
+  try { watchLevels(); } catch (err) { console.warn(`${MODULE_ID} | Vouchers`, err); }
   // Barra de combate no rodapé (com o token selecionado).
   try { registerCombatBar(); } catch (err) { console.warn(`${MODULE_ID} | Barra de combate`, err); }
   // Avisa quando o site pede Receber/Enviar numa ficha deste usuário.

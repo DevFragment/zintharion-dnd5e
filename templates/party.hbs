@@ -1,6 +1,12 @@
 <section class="zin-party">
     {{#if fallback}}<p class="zin-party-note">{{ localize "ZINTHARION.Party.Fallback" }}</p>{{/if}}
     {{#if rows.length}}
+    <div class="zin-party-storage-bar">
+        <span><i class="fa-solid fa-box-archive" inert></i> {{ localize "ZINTHARION.Storage.Title" }}: <b>{{ storage }}</b></span>
+        <button type="button" data-action="storageAll" data-open="true"><i class="fa-solid fa-lock-open" inert></i> {{ localize "ZINTHARION.Party.StorageOpenAll" }}</button>
+        <button type="button" data-action="storageAll" data-open="false"><i class="fa-solid fa-lock" inert></i> {{ localize "ZINTHARION.Party.StorageCloseAll" }}</button>
+        <button type="button" data-action="vouchers"><i class="fa-solid fa-ticket" inert></i> {{ localize "ZINTHARION.Vouchers.Title" }}</button>
+    </div>
     <ol class="zin-party-list">
         {{#each rows}}
         <li class="zin-party-row zin-hp-{{ hp.tone }}" data-actor-id="{{ id }}">
@@ -46,6 +52,11 @@
             </span>
 
             <span class="zin-party-flags">
+                <button type="button" class="zin-party-storage{{#if storageOpen}} open{{/if}}" data-action="storageOne" aria-pressed="{{#if storageOpen}}true{{else}}false{{/if}}"
+                        aria-label="{{ localize "ZINTHARION.Storage.Title" }}"
+                        data-tooltip="{{#if storageOpen}}{{ localize "ZINTHARION.Party.StorageCloseOne" }}{{else}}{{ localize "ZINTHARION.Party.StorageOpenOne" }}{{/if}}">
+                    <i class="fa-solid {{#if storageOpen}}fa-lock-open{{else}}fa-lock{{/if}}" inert></i>
+                </button>
                 {{#if concentration}}
                 <span class="zin-party-chip conc" data-tooltip="{{ localize "ZINTHARION.Party.Concentration" count=concentration }}">
                     <span class="zin-glyph" style="--zin-glyph:url('{{ @root.glyphs.spells }}')" aria-hidden="true"></span>{{ concentration }}

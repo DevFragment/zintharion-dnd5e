@@ -121,7 +121,7 @@ function enhanceTab(actor, tab, group) {
       button.innerHTML = '<i class="fas fa-chevron-down" inert></i>';
       title.prepend(button);
 
-      const count = section.querySelectorAll(":scope > .item-list > .item").length;
+      const count = section.querySelectorAll(":scope > .item-list > .item:not(.zin-stored-hidden)").length;
       if ( count ) {
         const badge = document.createElement("span");
         badge.className = "zin-count";

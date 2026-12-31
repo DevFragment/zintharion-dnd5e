@@ -237,3 +237,55 @@
 /* Botões na aba de Atores: "Site Zintharion" e "Grupo" dividem a linha */
 .header-actions:has(.zin-party-directory) .zin-site-directory,
 .header-actions .zin-party-directory { flex: 1 1 0; }
+
+/* Inventário guardado: abrir e fechar para todos, e o cadeado de cada personagem */
+.zin-party-storage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--zp-line);
+  background: rgba(7, 19, 24, 0.7);
+}
+.zin-party-storage-bar > span { flex: 1; font-size: 13px; color: var(--zp-muted); }
+.zin-party-storage-bar b { color: var(--zp-gold-hi); }
+.zin-party-storage-bar button { flex: none; width: auto; border-color: var(--zp-line); color: var(--zp-parch); }
+.zin-party-storage-bar button:hover { border-color: var(--zp-gold); }
+.zin-party-storage {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--zp-line);
+  border-radius: 4px;
+  background: var(--zp-ink);
+  color: var(--zp-muted);
+  font-size: 12px;
+}
+.zin-party-storage.open { border-color: #4FB07A; color: #7EE0A1; }
+.zin-party-storage:hover { border-color: var(--zp-gold); }
+
+/* Painel de vouchers */
+.zin-voucher-app .window-content { overflow-y: auto; padding: 8px; }
+.zin-voucher-actor { margin-bottom: 10px; border: 1px solid var(--zp-line); border-radius: 6px; background: rgba(7, 19, 24, 0.75); }
+.zin-voucher-actor header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--zp-line); }
+.zin-voucher-actor header b { color: var(--zp-gold-hi); font-size: 15px; }
+.zin-voucher-actor header small { flex: 1; color: var(--zp-muted); }
+.zin-voucher-actor button { flex: none; width: auto; min-height: 0; height: 24px; margin: 0; padding: 0 8px; font-size: 12px; border: 1px solid var(--zp-line); border-radius: 4px; background: var(--zp-ink); color: var(--zp-parch); }
+.zin-voucher-actor button:hover { border-color: var(--zp-gold); }
+.zin-voucher-actor ol { list-style: none; margin: 0; padding: 0; }
+.zin-voucher-actor li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 10px; }
+.zin-voucher-actor li:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+.zin-voucher-actor li > span { flex: 1; min-width: 0; }
+.zin-voucher-actor li em { font-style: normal; font-size: 12px; color: #7EE0A1; }
+.zin-voucher-actor li.held em { color: #E0A15A; }
+.zin-voucher-actor :is(li.used, li.cancelled) { opacity: 0.65; }
+.zin-voucher-actor :is(small, p) { color: var(--zp-muted); }
+.zin-voucher-actor p { margin: 0; padding: 6px 10px; }
+.zin-voucher-scroll { max-height: 45vh; overflow-y: auto; }
+.zin-voucher-drop { padding: 12px; border: 1px dashed #C9A84C; border-radius: 6px; text-align: center; }
+.zin-voucher-drop.zin-chosen { border-style: solid; font-weight: 700; }
+.zin-reward-editor textarea { min-width: 260px; resize: vertical; }

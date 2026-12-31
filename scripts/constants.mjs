@@ -33,3 +33,28 @@ export const ASTRAL_DIAMOND = {
   key: "da",
   gpValue: 10000
 };
+
+/**
+ * Recompensas por nível (tabela oficial de Zintharion, níveis 3 a 20). Em `items`, cada linha é um
+ * voucher; "2x " na frente faz dois vouchers iguais. `gold` e `bonus` em PO.
+ */
+export const DEFAULT_REWARD_TABLE = [
+  { level: 3, gold: 150, bonus: 0, items: "Consumível comum\nItem comum (bônus)" },
+  { level: 4, gold: 250, bonus: 200, items: "2x Consumível comum" },
+  { level: 5, gold: 300, bonus: 0, items: "Consumível comum" },
+  { level: 6, gold: 500, bonus: 0, items: "Consumível comum" },
+  { level: 7, gold: 550, bonus: 400, items: "Consumível comum\nItem incomum (bônus)" },
+  { level: 8, gold: 700, bonus: 0, items: "2x Consumível comum" },
+  { level: 9, gold: 900, bonus: 0, items: "Consumível comum\nPergaminho mágico de 1º a 2º círculo" },
+  { level: 10, gold: 1200, bonus: 1200, items: "2x Consumível comum\nItem raro (bônus)" },
+  { level: 11, gold: 1500, bonus: 0, items: "2x Consumível comum\nSlot de personagem" },
+  { level: 12, gold: 1800, bonus: 0, items: "1 poção superior ou 2 poções comuns" },
+  { level: 13, gold: 2300, bonus: 2300, items: "Poção superior\nPoção comum\nItem muito raro (bônus)" },
+  { level: 14, gold: 2800, bonus: 0, items: "2x Consumível raro" },
+  { level: 15, gold: 3300, bonus: 0, items: "Consumível raro\nPergaminho mágico de 1º a 4º círculo" },
+  { level: 16, gold: 4200, bonus: 4200, items: "2x Consumível raro\nItem lendário (bônus)" },
+  { level: 17, gold: 5000, bonus: 0, items: "2x Consumível raro\nConjunto de ferramentas especializadas ou kit especializado" },
+  { level: 18, gold: 6000, bonus: 0, items: "3x Consumível raro" },
+  { level: 19, gold: 7500, bonus: 10000, items: "3x Consumível raro\nSlot de personagem" },
+  { level: 20, gold: 9000, bonus: 0, items: "3x Consumível raro" }
+];

@@ -1,0 +1,36 @@
+<section class="zin-table-editor zin-reward-editor standard-form">
+  <p class="hint">{{localize "ZINTHARION.Rewards.Hint"}}</p>
+  <div class="zin-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>{{localize "ZINTHARION.Rewards.Level"}}</th>
+          <th>{{localize "ZINTHARION.Rewards.Gold"}}</th>
+          <th>{{localize "ZINTHARION.Rewards.Bonus"}}</th>
+          <th>{{localize "ZINTHARION.Rewards.Items"}}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr class="{{#if invalid}}invalid{{/if}}">
+          <td><input type="number" data-index="{{index}}" data-field="level" value="{{level}}" min="1" step="1"></td>
+          <td><input type="number" data-index="{{index}}" data-field="gold" value="{{gold}}" min="0" step="1"></td>
+          <td><input type="number" data-index="{{index}}" data-field="bonus" value="{{bonus}}" min="0" step="1"></td>
+          <td><textarea data-index="{{index}}" data-field="items" rows="2">{{items}}</textarea></td>
+          <td>
+            <button type="button" class="icon" data-action="removeRow" data-index="{{index}}"
+                    data-tooltip="ZINTHARION.Ranks.Remove" aria-label="{{localize 'ZINTHARION.Ranks.Remove'}}">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  <div class="zin-actions">
+    <button type="button" data-action="addRow"><i class="fa-solid fa-plus"></i> {{localize "ZINTHARION.Rewards.Add"}}</button>
+    <button type="button" data-action="reset"><i class="fa-solid fa-rotate-left"></i> {{localize "ZINTHARION.Ranks.Reset"}}</button>
+  </div>
+</section>
